@@ -16,7 +16,7 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 ## Project Setup
 
 ```sh
-npm install
+npm install - To redownload the node_modules
 ```
 
 ### Compile and Hot-Reload for Development
