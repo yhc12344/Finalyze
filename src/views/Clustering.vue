@@ -169,6 +169,85 @@
             },
 
             fetchAndPlotData() {
+                const tf = require('@tensorflow/tfjs');
+                const kmeans = require('ml-kmeans');
+                const plotly = require('plotly.js-dist');
+
+                // Function to process and extract seasonal data from stock performance
+                function fetchSeasonalData(data) {
+                    let seasonalData = [];
+                    
+                    data.forEach(entry => {
+                        let month = new Date(entry.date).getMonth() + 1;
+                        let season = getSeason(month);
+                        seasonalData.push({ ticker: entry.ticker, season, pctChange: entry.pctChange });
+                    });
+                    
+                    return aggregateSeasonalData(seasonalData);
+                }
+
+                // Function to determine the season based on the month
+                function getSeason(month) {
+                    if ([12, 1, 2].includes(month)) return 'Winter';
+                    if ([3, 4, 5].includes(month)) return 'Spring';
+                    if ([6, 7, 8].includes(month)) return 'Summer';
+                    return 'Fall';
+                }
+
+                // Function to aggregate seasonal data for each ticker
+                function aggregateSeasonalData(seasonalData) {
+                    let aggregated = {};
+                    
+                    seasonalData.forEach(({ ticker, season, pctChange }) => {
+                        if (!aggregated[ticker]) aggregated[ticker] = {};
+                        if (!aggregated[ticker][season]) aggregated[ticker][season] = [];
+                        aggregated[ticker][season].push(pctChange);
+                    });
+                    
+                    let result = [];
+                    for (let ticker in aggregated) {
+                        let row = { ticker };
+                        for (let season in aggregated[ticker]) {
+                            row[season] = aggregated[ticker][season].reduce((a, b) => a + b, 0) / aggregated[ticker][season].length;
+                        }
+                        result.push(row);
+                    }
+                    return result;
+                }
+
+                // Function to prepare data for clustering algorithm
+                function prepareDataForClustering(data) {
+                    return data.map(({ Winter, Spring, Summer, Fall }) => [Winter || 0, Spring || 0, Summer || 0, Fall || 0]);
+                }
+
+                // Function to determine the optimal number of clusters using distortion scores
+                function findOptimalClusters(data) {
+                    let distortions = [];
+                    for (let k = 1; k <= Math.min(20, data.length); k++) {
+                        let clusters = kmeans(data, k);
+                        distortions.push(clusters.ssq);
+                    }
+                    return distortions.indexOf(Math.min(...distortions)) + 1;
+                }
+
+                // Function to cluster the stock data based on seasonal performance
+                function clusterData(data, k) {
+                    return kmeans(data, k).clusters;
+                }
+
+                // Function to visualize the clustered seasonal data using Plotly
+                function plotSeasonalClusters(data, clusters) {
+                    let clusteredData = data.map((item, index) => ({ ...item, cluster: clusters[index] }));
+                    let traces = clusteredData.map(item => ({
+                        x: [item.Winter, item.Spring, item.Summer, item.Fall],
+                        y: [item.cluster, item.cluster, item.cluster, item.cluster],
+                        mode: 'markers',
+                        name: item.ticker
+                    }));
+                    
+                    let layout = { title: 'Seasonal Performance Clustering', xaxis: { title: 'Seasons' }, yaxis: { title: 'Cluster' } };
+                    plotly.newPlot('plotDiv', traces, layout);
+                }
                 this.isSubmitting = true;
                 this.isLoading = true;
             }
