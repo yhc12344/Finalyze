@@ -9,22 +9,7 @@
             Explore below to learn more about each method and how it can enhance your analysis.
         </p>
 
-        <h3>1. Market Trends
-            <span @click="toggleReadMore('marketTrends')" class="read-more-toggle">
-            {{ marketTrends ? 'Read less' : 'Read more' }}
-            </span>
-        </h3>
-        <div v-show="marketTrends" class="clustering-description">
-            <p>
-            Identify stocks that exhibit similar growth patterns, helping you understand their market behavior.
-            Stocks will be grouped into three categories: Growth, Safe, and Bounce Back. 
-            These groups will be visualized on a scatter plot, where the x-axis represents Returns 
-            and the y-axis represents Volatility. Each stock will be colored based on its market trend, 
-            providing a clear visual representation of their growth characteristics.
-            </p>
-        </div>
-
-        <h3>2. Seasonal Trends
+        <h3> Seasonal Trends
             <span @click="toggleReadMore('seasonalTrends')" class="read-more-toggle">
             {{ seasonalTrends ? 'Read less' : 'Read more' }}
             </span>
@@ -38,7 +23,7 @@
             </p>
         </div>
 
-        <h3>3. Returns and Volatility
+        <h3> Returns and Volatility
             <span @click="toggleReadMore('returnsVolatility')" class="read-more-toggle">
             {{ returnsVolatility ? 'Read less' : 'Read more' }}
             </span>
@@ -61,7 +46,6 @@
                         <option disabled value="">Please select</option>
                         <option value="Seasonal Trends">Seasonal Trends</option>
                         <option value="Returns and Volatility">Returns and Volatility</option>
-                        <option value="Market Trends">Market Trends</option>
                     </select>
                 </form>
             </div>
@@ -125,12 +109,11 @@
                 startDate: "",
                 maxDate: new Date().toISOString().split("T")[0],
                 stockIndex: "",
-                stockIndices: ["SPY", "NDX", "DAX", "FTSE"],
-                filteredStockIndices: ["SPY", "NDX", "DAX", "FTSE"],
+                stockIndices: ["DJIA", "NDX", "OEX"],
+                filteredStockIndices: ["DJIA", "NDX", "OEX"],
                 errorMessage: "",
                 plotData: null,
                 isSubmitting: false,
-                marketTrends: false,
                 seasonalTrends: false,
                 returnsVolatility: false
             }
@@ -181,6 +164,7 @@
                             interval: "1d" // Pass the interval
                         }
                     });
+                    console.log(response.data)
                     return response.data;
                     
                 } catch (error) {
@@ -206,8 +190,6 @@
 
             processDataAndPlot(data) {
                 const seasonalData = this.fetchSeasonalData(data);
-                console.log("seasonal data:", seasonalData)
-
                 const preparedData = this.prepareDataForClustering(seasonalData);
                 const optimalClusters = this.findOptimalClusters(preparedData);
                 const clusters = this.clusterData(preparedData, optimalClusters);
@@ -274,22 +256,45 @@
                     let clusters = KMeans.kmeans(data, k);
                     let distortion = 0;
 
-                    // Iterate over each data point to calculate the squared distance from the centroid
                     for (let i = 0; i < data.length; i++) {
-                        let clusterIndex = clusters.clusters[i];  // Get the cluster index for this data point
-                        let centroid = clusters.centroids[clusterIndex];  // Get the centroid for this cluster
-                        
-                        // Calculate squared Euclidean distance
+                        let clusterIndex = clusters.clusters[i];
+                        let centroid = clusters.centroids[clusterIndex];
+
                         let distance = 0;
                         for (let j = 0; j < data[i].length; j++) {
-                            distance += Math.pow(data[i][j] - centroid[j], 2);  // Squared difference
+                            distance += Math.pow(data[i][j] - centroid[j], 2);
                         }
-                        distortion += distance;  // Add this to the total distortion
+                        distortion += distance;
                     }
-                    distortions.push(distortion);
+
+                    // 🔹 Normalize distortion by the number of points
+                    distortions.push(distortion / data.length);
                 }
-                console.log("distortions", distortions)
-                return distortions.indexOf(Math.min(...distortions)) + 1;
+
+                console.log("distortions", distortions);
+
+                // Find the elbow using the rate of change method
+                return this.findElbowPoint(distortions);
+            },
+
+            findElbowPoint(distortions) {
+                let firstDiffs = [];
+                let secondDiffs = [];
+
+                // Compute first differences
+                for (let i = 1; i < distortions.length; i++) {
+                    firstDiffs.push(distortions[i - 1] - distortions[i]);
+                }
+
+                // Compute second differences
+                for (let i = 1; i < firstDiffs.length; i++) {
+                    secondDiffs.push(firstDiffs[i - 1] - firstDiffs[i]);
+                }
+
+                // Find the index where the second difference is largest
+                let elbowIndex = secondDiffs.indexOf(Math.max(...secondDiffs));
+
+                return elbowIndex + 2; // +2 because second differences start at k=3
             },
 
             // Function to cluster the stock data based on seasonal performance

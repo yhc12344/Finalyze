@@ -19,14 +19,12 @@ app.get('/api/stocks', async (req, res) => {
     let symbols = [];
     const results = []; 
 
-    if (index === "SPY") {
-        symbols = spySymbols;
+    if (index === "OEX") {
+        symbols = oexSymbols;
     } else if (index === "NDX") {
         symbols = ndxSymbols;
-    } else if (index === "DAX") {
-        symbols = daxSymbols;
-    }  else if (index === "FTSE") {
-        symbols = ftseSymbols;
+    } else if (index === "DJIA") {
+        symbols = djiaSymbols;
     }
 
     for (const symbol of symbols) {
@@ -63,49 +61,17 @@ app.listen(port, () => {
 });
 
 
-const spySymbols = [
-    "AAPL", "NVDA", "MSFT", "AMZN", "META", "GOOGL", "BRK.B", "AVGO", "GOOG", "TSLA",
-    "JPM", "LLY", "V", "XOM", "UNH", "MA", "NFLX", "COST", "JNJ", "PG", "WMT", "ABBV",
-    "HD", "BAC", "CVX", "CRM", "KO", "ORCL", "WFC", "CSCO", "PM", "MRK", "IBM", "GE",
-    "ABT", "MCD", "LIN", "PEP", "TMO", "PLTR", "T", "ACN", "AMD", "VZ", "ISRG", "DIS",
-    "GS", "RTX", "QCOM", "NOW", "ADBE", "INTU", "AMGN", "TXN", "CAT", "PGR", "UBER",
-    "SPGI", "BKNG", "AXP", "MS", "BSX", "PFE", "NEE", "UNP", "BLK", "C", "CMCSA", "HON",
-    "SCHW", "DHR", "BA", "TJX", "GILD", "LOW", "VRTX", "COP", "SYK", "FI", "AMAT", "TMUS",
-    "BMY", "PANW", "ADP", "DE", "ETN", "MDT", "MMC", "BX", "SBUX", "CB", "MU", "ADI", 
-    "INTC", "PLD", "ICE", "LRCX", "AMT", "ELV", "SO", "KLAC", "MO", "CME", "GEV", "RWD", 
-    "DUK", "WELL", "LMT", "ANET", "CI", "AJG", "AON", "CVS", "UPS", "MDLZ", "APH", "MMM", 
-    "EQIX", "MCK", "PH", "WM", "KKR", "TT", "NKE", "SHW", "ORLY", "TDG", "WMB", "CL", 
-    "CDNS", "ZTS", "MCO", "EOG", "MSI", "CEG", "SNPS", "PYPL", "PNC", "REGN", "COF", "ITW", 
-    "USB", "DASH", "GD", "NOC", "CMG", "CTAS", "APO", "BDX", "APD", "EMR", "ECL", "OKE", 
-    "FTNT", "ROP", "AZO", "BK", "FCX", "HCA", "TRV", "SLB", "ADSK", "CSX", "ABNB", "HLT", 
-    "JCI", "RCL", "MAR", "KMI", "AEP", "TFC", "HWM", "ALL", "CARR", "AFL", "FDX", "NXPI", 
-    "WDAY", "NEM", "NSC", "PSX", "PCAR", "GM", "SPG", "AIG", "TGT", "O", "DLR", "AMP", 
-    "MET", "CPRT", "RSG", "MPC", "PSA", "PAYX", "FICO", "COR", "VST", "KMB", "D", "CMI", 
-    "CCI", "KVUE", "TRGP", "SRE", "TEL", "BKR", "FAST", "MSCI", "GWW", "EXC", "KR", "HES", 
-    "YUM", "DFS", "ROST", "CTVA", "URI", "EW", "VLO", "PEG", "AXON", "AME", "PWR", "MNST", 
-    "KDP", "VRSK", "OTIS", "PRU", "F", "LHX", "CBRE", "XEL", "FIS", "CTSH", "GLW", "LULU", 
-    "PCG", "GEHC", "ED", "DHI", "ETR", "CHTR", "ACGL", "SYY", "TTWO", "HIG", "A", "IDXX", 
-    "EA", "CSGP", "VICI", "WTW", "WEC", "IR", "IT", "GRMN", "RMD", "HUM", "OXY", "WAB", 
-    "CAH", "EQT", "DD", "GIS", "NDAQ", "ODFL", "EBAY", "VMC", "DAL", "DELL", "IQV", "EXR", 
-    "AVB", "EFX", "MTB", "ROK", "FANG", "MPWR", "MLM", "NUE", "VTR", "DXCM", "CNC", "XYL", 
-    "MCHP", "BRO", "TSCO", "ANSS", "DTE", "STZ", "IP", "BR", "LEN", "KEYS", "AWK", "HPQ", 
-    "FITB", "STT", "AEE", "RJF", "IRM", "UAL", "PPG", "CHD", "FTV", "GDDY", "PPL", "DOV", 
-    "DOW", "KHC", "MTD", "TPL", "CPAY", "HSY", "TYL", "DRI", "GPN", "WBD", "EQR", "VLTO", 
-    "DVN", "ATO", "TDY", "SBAC", "CNP", "EXE", "CINF", "CDW", "EIX", "ES", "HBAN", "CCL", 
-    "SW", "CBOE", "HAL", "K", "WAT", "ZBH", "NVR", "ADM", "STE", "EXPE", "CMS", "SYF", "HPE", 
-    "CTRA", "WY", "PHM", "TROW", "SMCI", "WSM", "NRG", "LUV", "BIIB", "RF", "MKC", "VRSN", 
-    "FE", "LYV", "NTRS", "IFF", "LH", "ESS", "INVH", "PTC", "NTAP", "WRB", "ON", "PODD", 
-    "MAA", "DECK", "LII", "HUBB", "STX", "LYB", "NI", "DGX", "CFG", "DG", "PFG", "STLD", 
-    "PKG", "CLX", "LDOS", "SNA", "TRMB", "MOH", "TSN", "BAX", "ULTA", "WST", "GPC", "COO", 
-    "EXPD", "KEY", "JBL", "FDS", "LNT", "DPZ", "FFIV", "EL", "TPR", "L", "OMC", "EVRG", "EG", 
-    "WDC", "ZBRA", "BLDR", "BALL", "J", "ARE", "GEN", "MAS", "PNR", "TER", "ROL", "APTV", 
-    "BBY", "KIM", "DOC", "LVS", "AVY", "DLTR", "IEX", "HOLX", "AMCR", "FSLR", "TXT", "CF", 
-    "UDR", "RVTY", "CPT", "SWK", "JKHY", "AKAM", "POOL", "CAG", "JBHT", "SJM", "ALGN", "JNPR", 
-    "REG", "CHRW", "FOXA", "MRNA", "KMX", "ALLE", "NDSN", "VTRS", "SWKS", "GL", "AIZ", "UHS", 
-    "LKQ", "PNW", "PAYC", "HST", "EMN", "NWSA", "ERIE", "SOLV", "TAP", "TKO", "BXP", "EPAM", 
-    "INCY", "BG", "IPG", "TECH", "DAY", "RL", "AES", "ALB", "NCLH", "HSIC", "MOS", "CRL", 
-    "HRL", "ENPH", "GNRC", "HII", "HAS", "MKTX", "WBA", "MTCH", "AOS", "APA", "LW", "WYNN", 
-    "CPB", "FRT", "MGM", "IVZ", "PARA", "DVA", "FOX", "BEN", "BF.B", "MHK", "CZR", "NWS"
+const oexSymbols = [
+    "AAPL", "ABBV", "ABT", "ACN", "ADBE", "AIG", "AMD", "AMGN", "AMT", "AMZN",
+    "AVGO", "AXP", "BA", "BAC", "BK", "BKNG", "BLK", "BMY", "BRK.B", "C",
+    "CAT", "CHTR", "CL", "CMCSA", "COF", "COP", "COST", "CRM", "CSCO", "CVS",
+    "CVX", "DE", "DHR", "DIS", "DUK", "EMR", "FDX", "GD", "GE", "GILD", "GM",
+    "GOOG", "GOOGL", "GS", "HD", "HON", "IBM", "INTC", "INTU", "ISRG", "JNJ",
+    "JPM", "KO", "LIN", "LLY", "LMT", "LOW", "MA", "MCD", "MDLZ", "MDT", "MET",
+    "META", "MMM", "MO", "MRK", "MS", "MSFT", "NEE", "NFLX", "NKE", "NOW",
+    "NVDA", "ORCL", "PEP", "PFE", "PG", "PLTR", "PM", "PYPL", "QCOM", "RTX",
+    "SBUX", "SCHW", "SO", "SPG", "T", "TGT", "TMO", "TMUS", "TSLA", "TXN",
+    "UNH", "UNP", "UPS", "USB", "V", "VZ", "WFC", "WMT", "XOM"
 ];
 
 
@@ -123,23 +89,8 @@ const ndxSymbols = [
 ];
 
 
-const daxSymbols = [
-    "ADS", "AIR", "ALV", "BAS", "BAYN", "BMW", "BEI", "BNR", "CON", "1COV",
-    "DBK", "DB1", "DHL", "DTE", "DWNI", "EOAN", "FME", "FRE", "HEI", "HFG",
-    "HEN", "IFX", "MBG", "MRK", "MTX", "MUV2", "PAH3", "PUM", "QGEN", "RWE",
-    "SAP", "SRT3", "SIE", "ENR", "SHL", "SY1", "VOW", "VNA", "ZAL"
+const djiaSymbols = [
+    "MMM", "AXP", "AMGN", "AMZN", "AAPL", "BA", "CAT", "CVX", "CSCO", "KO",
+    "DIS", "GS", "HD", "HON", "IBM", "JNJ", "JPM", "MCD", "MRK", "MSFT",
+    "NKE", "NVDA", "PG", "CRM", "SHW", "TRV", "UNH", "VZ", "V", "WMT"
 ];
-
-const ftseSymbols = [
-    "AAF", "AAL", "ABF", "ADM", "AHT", "ALW", "ANTO", "AUTO", "AV.", "AZN", 
-    "BA.", "BAB", "BARC", "BATS", "BEZ", "BKG", "BNZL", "BP.", "BT.A", "BTRW", 
-    "CCEP", "CCH", "CNA", "CPG", "CRDA", "CTEC", "DCC", "DGE", "DPLM", "EDV", 
-    "ENT", "EXPN", "EZJ", "FCIT", "FRES", "GAW", "GLEN", "GSK", "HIK", "HLMA", 
-    "HLN", "HSBA", "HSX", "HWDN", "IAG", "ICG", "IHG", "III", "IMB", "IMI", 
-    "INF", "ITRK", "JD.", "KGF", "LAND", "LGEN", "LLOY", "LMP", "LSEG", "MKS", 
-    "MNDI", "MNG", "MRO", "NG.", "NWG", "NXT", "PCT", "PHNX", "PRU", "PSH", 
-    "PSN", "PSON", "REL", "RIO", "RKT", "RMV", "RR.", "RTO", "SBRY", "SDR", 
-    "SGE", "SGRO", "SHEL", "SMIN", "SMT", "SN.", "SPX", "SSE", "STAN", "STJ", 
-    "SVT", "TSCO", "TW.", "ULVR", "UTG", "UU.", "VOD", "WEIR", "WPP", "WTB"
-];
-  
