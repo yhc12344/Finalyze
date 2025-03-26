@@ -104,9 +104,8 @@
         <div v-if="isLoading" class="loading-indicator">Loading...</div>
 
         <div v-if="plotData">
-            <!-- Insert chart here -->
             <p>Clustering Plot</p>
-            <canvas ref="plotCanvas"></canvas>
+            <div id="scatter-matrix"></div>
         </div>
 
     </div>
@@ -114,6 +113,10 @@
 </template>
 
 <script>
+    import axios from 'axios';
+    import * as KMeans from 'ml-kmeans';
+    import Plotly from 'plotly.js-dist';
+
     export default {
         name:"Clustering",
         data() {
@@ -168,90 +171,176 @@
                 return true;
             },
 
-            fetchAndPlotData() {
-                const tf = require('@tensorflow/tfjs');
-                const kmeans = require('ml-kmeans');
-                const plotly = require('plotly.js-dist');
-
-                // Function to process and extract seasonal data from stock performance
-                function fetchSeasonalData(data) {
-                    let seasonalData = [];
-                    
-                    data.forEach(entry => {
-                        let month = new Date(entry.date).getMonth() + 1;
-                        let season = getSeason(month);
-                        seasonalData.push({ ticker: entry.ticker, season, pctChange: entry.pctChange });
-                    });
-                    
-                    return aggregateSeasonalData(seasonalData);
-                }
-
-                // Function to determine the season based on the month
-                function getSeason(month) {
-                    if ([12, 1, 2].includes(month)) return 'Winter';
-                    if ([3, 4, 5].includes(month)) return 'Spring';
-                    if ([6, 7, 8].includes(month)) return 'Summer';
-                    return 'Fall';
-                }
-
-                // Function to aggregate seasonal data for each ticker
-                function aggregateSeasonalData(seasonalData) {
-                    let aggregated = {};
-                    
-                    seasonalData.forEach(({ ticker, season, pctChange }) => {
-                        if (!aggregated[ticker]) aggregated[ticker] = {};
-                        if (!aggregated[ticker][season]) aggregated[ticker][season] = [];
-                        aggregated[ticker][season].push(pctChange);
-                    });
-                    
-                    let result = [];
-                    for (let ticker in aggregated) {
-                        let row = { ticker };
-                        for (let season in aggregated[ticker]) {
-                            row[season] = aggregated[ticker][season].reduce((a, b) => a + b, 0) / aggregated[ticker][season].length;
+            async fetchStockData(index) {
+                try {
+                    const response = await axios.get(`http://localhost:3000/api/stocks`, {
+                        params: {
+                            index: index,
+                            period1: this.startDate,  // Pass start date
+                            period2: this.maxDate,  // Pass end date
+                            interval: "1d" // Pass the interval
                         }
-                        result.push(row);
-                    }
-                    return result;
-                }
-
-                // Function to prepare data for clustering algorithm
-                function prepareDataForClustering(data) {
-                    return data.map(({ Winter, Spring, Summer, Fall }) => [Winter || 0, Spring || 0, Summer || 0, Fall || 0]);
-                }
-
-                // Function to determine the optimal number of clusters using distortion scores
-                function findOptimalClusters(data) {
-                    let distortions = [];
-                    for (let k = 1; k <= Math.min(20, data.length); k++) {
-                        let clusters = kmeans(data, k);
-                        distortions.push(clusters.ssq);
-                    }
-                    return distortions.indexOf(Math.min(...distortions)) + 1;
-                }
-
-                // Function to cluster the stock data based on seasonal performance
-                function clusterData(data, k) {
-                    return kmeans(data, k).clusters;
-                }
-
-                // Function to visualize the clustered seasonal data using Plotly
-                function plotSeasonalClusters(data, clusters) {
-                    let clusteredData = data.map((item, index) => ({ ...item, cluster: clusters[index] }));
-                    let traces = clusteredData.map(item => ({
-                        x: [item.Winter, item.Spring, item.Summer, item.Fall],
-                        y: [item.cluster, item.cluster, item.cluster, item.cluster],
-                        mode: 'markers',
-                        name: item.ticker
-                    }));
+                    });
+                    return response.data;
                     
-                    let layout = { title: 'Seasonal Performance Clustering', xaxis: { title: 'Seasons' }, yaxis: { title: 'Cluster' } };
-                    plotly.newPlot('plotDiv', traces, layout);
+                } catch (error) {
+                    this.errorMessage = "Error fetching stock data";
+                    console.error(error);
                 }
+            },
+
+            async fetchAndPlotData() {
                 this.isSubmitting = true;
                 this.isLoading = true;
-            }
-    
+
+                const stockData = await this.fetchStockData(this.stockIndex);
+
+                if (stockData) {
+                    this.plotData = stockData;
+                    this.processDataAndPlot(stockData);
+                }
+
+                this.isSubmitting = false;
+                this.isLoading = false;
+            },
+
+            processDataAndPlot(data) {
+                const seasonalData = this.fetchSeasonalData(data);
+                console.log("seasonal data:", seasonalData)
+
+                const preparedData = this.prepareDataForClustering(seasonalData);
+                const optimalClusters = this.findOptimalClusters(preparedData);
+                const clusters = this.clusterData(preparedData, optimalClusters);
+
+                console.log("K:", optimalClusters)
+                console.log("clusters:", clusters)
+
+                this.$nextTick(() => {
+                    this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
+                });
+            },
+
+            // Function to determine the season based on the month
+            getSeason(month) {
+                if ([12, 1, 2].includes(month)) return 'Winter';
+                if ([3, 4, 5].includes(month)) return 'Spring';
+                if ([6, 7, 8].includes(month)) return 'Summer';
+                return 'Fall';
+            },
+
+            // Function to process and extract seasonal data from stock performance
+            fetchSeasonalData(data) {
+                let seasonalData = [];
+                
+                data.forEach(entry => {
+                    let month = new Date(entry.date).getMonth() + 1;
+                    let season = this.getSeason(month);
+                    seasonalData.push({ ticker: entry.symbol, season: season, pctChange: entry.pctChange });
+                });
+                return this.aggregateSeasonalData(seasonalData);
+            },
+
+            // Function to aggregate seasonal data for each ticker
+            aggregateSeasonalData(seasonalData) {
+                let aggregated = {};
+                
+                seasonalData.forEach(({ ticker, season, pctChange }) => {
+                    if (!aggregated[ticker]) aggregated[ticker] = {};
+                    if (!aggregated[ticker][season]) aggregated[ticker][season] = [];
+                    aggregated[ticker][season].push(pctChange);
+                });
+                
+                let result = [];
+                for (let ticker in aggregated) {
+                    let row = { ticker };
+                    for (let season in aggregated[ticker]) {
+                        row[season] = aggregated[ticker][season].reduce((a, b) => a + b, 0) / aggregated[ticker][season].length;
+                    }
+                    result.push(row);
+                }
+                return result;
+            },
+
+            // Function to prepare data for clustering algorithm
+            prepareDataForClustering(data) {
+                return data.map(({ Winter, Spring, Summer, Fall }) => [Winter || 0, Spring || 0, Summer || 0, Fall || 0]);
+            },
+
+            // Function to determine the optimal number of clusters using distortion scores
+            findOptimalClusters(data) {
+                let distortions = [];
+
+                for (let k = 1; k <= Math.min(20, data.length); k++) {
+                    let clusters = KMeans.kmeans(data, k);
+                    let distortion = 0;
+
+                    // Iterate over each data point to calculate the squared distance from the centroid
+                    for (let i = 0; i < data.length; i++) {
+                        let clusterIndex = clusters.clusters[i];  // Get the cluster index for this data point
+                        let centroid = clusters.centroids[clusterIndex];  // Get the centroid for this cluster
+                        
+                        // Calculate squared Euclidean distance
+                        let distance = 0;
+                        for (let j = 0; j < data[i].length; j++) {
+                            distance += Math.pow(data[i][j] - centroid[j], 2);  // Squared difference
+                        }
+                        distortion += distance;  // Add this to the total distortion
+                    }
+                    distortions.push(distortion);
+                }
+                console.log("distortions", distortions)
+                return distortions.indexOf(Math.min(...distortions)) + 1;
+            },
+
+            // Function to cluster the stock data based on seasonal performance
+            clusterData(data, k) {
+                return KMeans.kmeans(data, k).clusters;
+            },
+
+            plotSeasonalClusters(seasonalData, clusters, clusterCount) {
+                const axes = ['Spring', 'Summer', 'Fall', 'Winter'];
+
+                const scatterData = axes.map((axis) => seasonalData.map((item) => item[axis]));
+                console.log("scatterData", scatterData);
+
+                const generateColor = (index, total) => {
+                    const hue = (index / total) * 360;
+                    return `hsl(${hue}, 70%, 50%)`;
+                };
+
+                const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
+                const colors = clusters.map(cluster => clusterColors[cluster - 1] || 'gray');
+
+                const clusterLabels = Array.from({ length: clusterCount }, (_, index) => ({
+                    label: `Cluster ${index + 1}`,
+                    color: clusterColors[index]
+                }));
+
+                console.log("Cluster Labels:", clusterLabels);
+
+                const plotData = [{
+                    type: 'splom',
+                    dimensions: axes.map((axis, idx) => ({
+                        label: axis,
+                        values: scatterData[idx]
+                    })),
+                    marker: {
+                        color: colors, 
+                        showscale: false 
+                    },
+                }];
+
+                const layout = {
+                    title: 'Seasonal Clusters',
+                    dragmode: 'select',
+                    hovermode: 'closest',
+                    height: 600,
+                    width: 600,
+                    showlegend: true, 
+                };
+
+                Plotly.newPlot('scatter-matrix', plotData, layout);
+            },
         }
     }
 
