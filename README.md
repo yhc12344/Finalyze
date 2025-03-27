@@ -19,6 +19,14 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 npm install - To redownload the node_modules
 ```
 
+## Fetch Data Script
+
+To run the `fetch_data.js` script, use the following command in your terminal:
+
+```sh
+node fetch_data.js
+```
+
 ### Compile and Hot-Reload for Development
 
 ```sh
