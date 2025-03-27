@@ -4,7 +4,7 @@
 
         <p>
             Unlock insights into the stock market by identifying groups of stocks with similar price patterns. 
-            With our advanced K-means clustering feature, you can choose from three powerful clustering methods: Market Trends, Seasonal Trends, and Returns and Volatility. 
+            With our advanced K-means clustering feature, you can choose between two powerful clustering methods: Seasonal Trends, and Returns and Volatility. 
             These methods will help you visualize and understand how different stocks behave, allowing for more informed investment decisions.
             Explore below to learn more about each method and how it can enhance your analysis.
         </p>
@@ -16,10 +16,11 @@
         </h3>
         <div v-if="seasonalTrends" class="clustering-description">
             <p>
-            Discover how stocks perform across different seasons of the year (Winter, Spring, Summer, Fall). 
-            This clustering method groups stocks based on their historical seasonal performance. Each stock will be displayed 
-            in a scatter matrix, with each axis representing a different season. The stocks will be colored according to 
-            their seasonal trend, allowing you to easily identify which stocks thrive in which season.
+                Discover how stocks perform across different seasons of the year: <b>Spring, Summer, Fall, and Winter.</b> <br>
+                A <b> scatter matrix </b> visualizes how different stocks perform in each season, with each point representing a stock. 
+                The position of each point is based on the stock’s <b>average percentage price change</b> for each season. <br>
+                Stocks with similar seasonal trends are grouped into <b>clusters</b>, each assigned a unique color. 
+                This makes it easy to identify stocks that exhibit similar behavior across different seasons.
             </p>
         </div>
 
@@ -92,6 +93,11 @@
             <div id="scatter-matrix"></div>
         </div>
 
+        <div v-if="zoomedData">
+            <p>Zoomed-In Plot</p>
+            <div id="zoomed-plot"></div>
+        </div>
+
     </div>
 
 </template>
@@ -113,6 +119,7 @@
                 filteredStockIndices: ["DJIA", "NDX", "OEX"],
                 errorMessage: "",
                 plotData: null,
+                zoomedData: null,
                 isSubmitting: false,
                 seasonalTrends: false,
                 returnsVolatility: false
@@ -133,6 +140,9 @@
 
             onSubmit() {
                 if (this.isFormValid()) {
+                    if (this.plotData) {
+                        Plotly.purge('scatter-matrix');
+                    }
                     this.fetchAndPlotData();
                 }
             },
@@ -189,17 +199,21 @@
             },
 
             processDataAndPlot(data) {
-                const seasonalData = this.fetchSeasonalData(data);
-                const preparedData = this.prepareDataForClustering(seasonalData);
-                const optimalClusters = this.findOptimalClusters(preparedData);
-                const clusters = this.clusterData(preparedData, optimalClusters);
+                if (this.clusteringPlot === "Seasonal Trends") {
+                    const seasonalData = this.fetchSeasonalData(data);
+                    const preparedData = this.prepareDataForClustering(seasonalData);
+                    const optimalClusters = this.findOptimalClusters(preparedData);
+                    const clusters = this.clusterData(preparedData, optimalClusters);
 
-                console.log("K:", optimalClusters)
-                console.log("clusters:", clusters)
+                    console.log("K:", optimalClusters)
+                    console.log("clusters:", clusters)
 
-                this.$nextTick(() => {
-                    this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
-                });
+                    this.$nextTick(() => {
+                        this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
+                    });
+                } else {
+
+                }
             },
 
             // Function to determine the season based on the month
@@ -278,23 +292,15 @@
             },
 
             findElbowPoint(distortions) {
-                let firstDiffs = [];
-                let secondDiffs = [];
+                let rates = [];
 
-                // Compute first differences
                 for (let i = 1; i < distortions.length; i++) {
-                    firstDiffs.push(distortions[i - 1] - distortions[i]);
+                    let rate = (distortions[i - 1] - distortions[i]) / distortions[i - 1];
+                    rates.push(rate);
                 }
 
-                // Compute second differences
-                for (let i = 1; i < firstDiffs.length; i++) {
-                    secondDiffs.push(firstDiffs[i - 1] - firstDiffs[i]);
-                }
-
-                // Find the index where the second difference is largest
-                let elbowIndex = secondDiffs.indexOf(Math.max(...secondDiffs));
-
-                return elbowIndex + 2; // +2 because second differences start at k=3
+                let maxDropIndex = rates.indexOf(Math.max(...rates));
+                return maxDropIndex + 2; 
             },
 
             // Function to cluster the stock data based on seasonal performance
@@ -306,7 +312,7 @@
                 const axes = ['Spring', 'Summer', 'Fall', 'Winter'];
 
                 const scatterData = axes.map((axis) => seasonalData.map((item) => item[axis]));
-                console.log("scatterData", scatterData);
+                const hoverLabel = seasonalData.map(item => item.ticker);
 
                 const generateColor = (index, total) => {
                     const hue = (index / total) * 360;
@@ -329,10 +335,14 @@
                         label: axis,
                         values: scatterData[idx]
                     })),
+                    text: hoverLabel,
                     marker: {
                         color: colors, 
                         showscale: false 
                     },
+                    diagonal: {
+                        visible: false  
+                    }
                 }];
 
                 const layout = {
@@ -345,7 +355,60 @@
                 };
 
                 Plotly.newPlot('scatter-matrix', plotData, layout);
+
+                this.setupClickEvent(seasonalData, clusters, clusterCount);
             },
+
+            setupClickEvent(seasonalData, clusters, clusterCount) {
+                const scatterMatrix = document.getElementById('scatter-matrix');
+
+                scatterMatrix.on('plotly_click', (eventData) => {
+                    if (eventData.points.length > 0) {
+                        const point = eventData.points[0];
+                        const xAxis = point.xaxis.title.text;
+                        const yAxis = point.yaxis.title.text;
+
+                        console.log(`Clicked on: ${xAxis} vs ${yAxis}`);
+
+                        const xValues = seasonalData.map(item => item[xAxis]);
+                        const yValues = seasonalData.map(item => item[yAxis]);
+                        const hoverLabels = seasonalData.map(item => item.ticker);
+
+                        const generateColor = (index, total) => {
+                            const hue = (index / total) * 360;
+                            return `hsl(${hue}, 70%, 50%)`;
+                        };
+
+                        const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
+                        const colors = clusters.map(cluster => clusterColors[cluster - 1] || 'gray');
+
+                        this.zoomedData = [{
+                            x: xValues,
+                            y: yValues,
+                            mode: 'markers',
+                            marker: { color: colors }, 
+                            text: hoverLabels, 
+                        }];
+
+                        this.$nextTick(() => {
+                            const zoomedPlotElement = document.getElementById('zoomed-plot');
+                            if (zoomedPlotElement) {
+                                const zoomedLayout = {
+                                    title: `${xAxis} vs ${yAxis} (Zoomed In)`,
+                                    xaxis: { title: { text: xAxis } },
+                                    yaxis: { title: { text: yAxis } },
+                                    height: 500,
+                                    width: 500
+                                };
+
+                                Plotly.newPlot('zoomed-plot', this.zoomedData, zoomedLayout);
+                            }
+                        });
+
+                    }
+                });
+            },
+  
         }
     }
 
