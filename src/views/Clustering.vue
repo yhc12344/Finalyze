@@ -108,7 +108,7 @@
     import Plotly from 'plotly.js-dist';
 
     export default {
-        name:"Clustering",
+        name: "Clustering",
         data() {
             return {
                 clusteringPlot: "",
@@ -122,7 +122,8 @@
                 zoomedData: null,
                 isSubmitting: false,
                 seasonalTrends: false,
-                returnsVolatility: false
+                returnsVolatility: false,
+                isLoading: false
             }
         },
 
@@ -160,7 +161,7 @@
                     return false;
                 }
 
-                this.errorMessage = ""; // Clear any previous error messages
+                this.errorMessage = "";
                 return true;
             },
 
@@ -169,17 +170,39 @@
                     const response = await axios.get(`http://localhost:3000/api/stocks`, {
                         params: {
                             index: index,
-                            period1: this.startDate,  // Pass start date
-                            period2: this.maxDate,  // Pass end date
-                            interval: "1d" // Pass the interval
+                            period1: this.startDate,
+                            period2: this.maxDate,
+                            interval: "1d"
                         }
                     });
-                    console.log(response.data)
-                    return response.data;
+                    
+                    // Reorganize the data by ticker
+                    const tickerData = {};
+                    response.data.forEach(entry => {
+                        if (!tickerData[entry.symbol]) {
+                            tickerData[entry.symbol] = [];
+                        }
+                        tickerData[entry.symbol].push({
+                            date: entry.date,
+                            pctChange: entry.pctChange
+                        });
+                    });
+                    
+                    // Convert to array format expected by seasonal analysis
+                    const processedData = Object.keys(tickerData).map(ticker => {
+                        return {
+                            symbol: ticker,
+                            data: tickerData[ticker]
+                        };
+                    });
+                    
+                    console.log("Processed stock data:", processedData);
+                    return processedData;
                     
                 } catch (error) {
                     this.errorMessage = "Error fetching stock data";
-                    console.error(error);
+                    console.error("Fetch error:", error);
+                    return null;
                 }
             },
 
@@ -205,18 +228,18 @@
                     const optimalClusters = this.findOptimalClusters(preparedData);
                     const clusters = this.clusterData(preparedData, optimalClusters);
 
-                    console.log("K:", optimalClusters)
-                    console.log("clusters:", clusters)
+                    console.log("K:", optimalClusters);
+                    console.log("clusters:", clusters);
 
                     this.$nextTick(() => {
                         this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
                     });
                 } else {
-
+                    // Handle Returns and Volatility case
+                    console.log("Returns and Volatility clustering not yet implemented");
                 }
             },
 
-            // Function to determine the season based on the month
             getSeason(month) {
                 if ([12, 1, 2].includes(month)) return 'Winter';
                 if ([3, 4, 5].includes(month)) return 'Spring';
@@ -224,19 +247,26 @@
                 return 'Fall';
             },
 
-            // Function to process and extract seasonal data from stock performance
             fetchSeasonalData(data) {
                 let seasonalData = [];
                 
-                data.forEach(entry => {
-                    let month = new Date(entry.date).getMonth() + 1;
-                    let season = this.getSeason(month);
-                    seasonalData.push({ ticker: entry.symbol, season: season, pctChange: entry.pctChange });
+                data.forEach(stock => {
+                    stock.data.forEach(entry => {
+                        if (entry.pctChange !== null) {
+                            let month = new Date(entry.date).getMonth() + 1;
+                            let season = this.getSeason(month);
+                            seasonalData.push({ 
+                                ticker: stock.symbol, 
+                                season: season, 
+                                pctChange: entry.pctChange 
+                            });
+                        }
+                    });
                 });
+                
                 return this.aggregateSeasonalData(seasonalData);
             },
 
-            // Function to aggregate seasonal data for each ticker
             aggregateSeasonalData(seasonalData) {
                 let aggregated = {};
                 
@@ -257,12 +287,15 @@
                 return result;
             },
 
-            // Function to prepare data for clustering algorithm
             prepareDataForClustering(data) {
-                return data.map(({ Winter, Spring, Summer, Fall }) => [Winter || 0, Spring || 0, Summer || 0, Fall || 0]);
+                return data.map(({ Winter, Spring, Summer, Fall }) => [
+                    Winter || 0, 
+                    Spring || 0, 
+                    Summer || 0, 
+                    Fall || 0
+                ]);
             },
 
-            // Function to determine the optimal number of clusters using distortion scores
             findOptimalClusters(data) {
                 let distortions = [];
 
@@ -281,13 +314,10 @@
                         distortion += distance;
                     }
 
-                    // 🔹 Normalize distortion by the number of points
                     distortions.push(distortion / data.length);
                 }
 
                 console.log("distortions", distortions);
-
-                // Find the elbow using the rate of change method
                 return this.findElbowPoint(distortions);
             },
 
@@ -303,7 +333,6 @@
                 return maxDropIndex + 2; 
             },
 
-            // Function to cluster the stock data based on seasonal performance
             clusterData(data, k) {
                 return KMeans.kmeans(data, k).clusters;
             },
@@ -404,14 +433,11 @@
                                 Plotly.newPlot('zoomed-plot', this.zoomedData, zoomedLayout);
                             }
                         });
-
                     }
                 });
-            },
-  
+            }
         }
     }
-
 </script>
 
 <style scoped>
