@@ -5,6 +5,9 @@ import StockPrediction from "../views/StockPrediction.vue";
 import PairAnalysis from "../views/PairAnalysis.vue";
 import SigninRegister from "../views/SigninRegister.vue";
 import MyPage from "../views/MyPage.vue";
+import SignUp from "../views/Signup.vue";  
+import Login from "../views/Login.vue";     
+
 
 const routes = [
   {
@@ -28,9 +31,14 @@ const routes = [
     component: PairAnalysis
   },
   {
-    path: '/signinregister',
-    name: 'SigninRegister',
-    component: SigninRegister
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/Signup',
+    name: 'Signup',
+    component: SignUp
   },
   {
     path: '/mypage',

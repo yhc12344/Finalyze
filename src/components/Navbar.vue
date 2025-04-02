@@ -27,18 +27,38 @@
         <router-link to="/MyPage">
           <button class="nav-button">My Page</button>
         </router-link>
-        <router-link to="/SigninRegister"> 
-          <button class="nav-button">Sign in / Register</button>
-        </router-link>
       </div>
+      
+      <div class="auth-dropdown" @click="toggleDropdown">
+        <button class="nav-button">Sign in / Register</button>
+        <div v-if="showDropdown" class="dropdown-menu">
+          <router-link to="/login">
+            <button class="dropdown-item">Login</button>
+          </router-link>
+          <router-link to="/signup">
+            <button class="dropdown-item">Sign Up</button>
+          </router-link>
+        </div>
+      </div>
+
     </nav>
   </template>
   
   <script>
   export default {
-    name: 'Navbar'
+    name: "Navbar",
+    data() {
+      return {
+        showDropdown: false,
+      };
+    },
+    methods: {
+      toggleDropdown() {
+        this.showDropdown = !this.showDropdown;
+      },
+    },
   };
-  </script>
+  </script>  
   
   <style scoped>
   .navbar {
@@ -96,6 +116,35 @@
     background-color: #218838;
   }
 
+  .auth-dropdown {
+    position: relative;
+    display: inline-block;
+  }
   
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-width: 120px;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 99;
+  }
+  
+  .dropdown-item {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+  }
+  
+  .dropdown-item:hover {
+    background-color: #f0f0f0;
+  }
+   
   </style>
   
