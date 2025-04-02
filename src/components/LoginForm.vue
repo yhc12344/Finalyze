@@ -1,6 +1,6 @@
 <template>
   <div class="login-box">
-    <h2>Login</h2>
+    <h2>Sign in</h2>
     <input v-model="email" type="email" placeholder="Email" />
     <input v-model="password" type="password" placeholder="Password" />
     <button @click="login">Login</button>

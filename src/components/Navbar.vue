@@ -28,8 +28,10 @@
           <button class="nav-button">My Page</button>
         </router-link>
       </div>
-      
-      <div class="auth-dropdown" @click="toggleDropdown">
+
+      <button v-if="isLoggedIn" class="nav-button" @click="handleLogout">Log out</button>
+
+      <div v-else class="auth-dropdown" @click="toggleDropdown">
         <button class="nav-button">Sign in / Register</button>
         <div v-if="showDropdown" class="dropdown-menu">
           <router-link to="/login">
@@ -39,26 +41,61 @@
             <button class="dropdown-item">Sign Up</button>
           </router-link>
         </div>
+        
       </div>
 
     </nav>
   </template>
   
-  <script>
-  export default {
-    name: "Navbar",
-    data() {
-      return {
-        showDropdown: false,
-      };
-    },
-    methods: {
-      toggleDropdown() {
-        this.showDropdown = !this.showDropdown;
-      },
-    },
-  };
-  </script>  
+<script>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { auth } from "../firebase"; // adjust path if needed
+import { onAuthStateChanged, signOut } from "firebase/auth";
+
+export default {
+  name: "Navbar",
+  setup() {
+    const isLoggedIn = ref(false);
+    const showDropdown = ref(false);
+    const router = useRouter();
+
+    const toggleDropdown = () => {
+      showDropdown.value = !showDropdown.value;
+    };
+
+    const handleLogout = async () => {
+      await signOut(auth);
+      isLoggedIn.value = false;
+      router.push("/"); // redirect after logout
+    };
+
+    onMounted(() => {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          await user.reload(); 
+          if (user.emailVerified) {
+            isLoggedIn.value = true;
+          } else {
+            await signOut(auth); // Log them out silently
+            isLoggedIn.value = false;
+          }
+        } else {
+          isLoggedIn.value = false;
+        }
+  });
+});
+
+    return {
+      isLoggedIn,
+      showDropdown,
+      toggleDropdown,
+      handleLogout,
+    };
+  },
+};
+</script>
+  
   
   <style scoped>
   .navbar {

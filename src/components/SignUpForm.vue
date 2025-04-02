@@ -1,7 +1,7 @@
 <template>
   <div class="signup-container">
-    <h2>Signup Form</h2>
-    <p>It's quick and easy.</p>
+    <h2>Create Your Account</h2>
+    <p>Start tracking and analyzing stocks in minutes.</p>
 
     <!-- Username -->
     <label for="username">Username</label>
@@ -9,7 +9,7 @@
       v-model="username" 
       type="text" 
       id="username" 
-      placeholder="Enter your username" 
+      placeholder="Enter a unique username" 
       @input="checkUsername" 
       class="input-field"
     />
@@ -31,7 +31,7 @@
       v-model="email" 
       type="email" 
       id="email" 
-      placeholder="Enter your email" 
+      placeholder="Enter your email address" 
       @input="checkEmail" 
       class="input-field"
     />
@@ -43,7 +43,7 @@
       v-model="password" 
       type="password" 
       id="password" 
-      placeholder="Enter password" 
+      placeholder="Enter a secure password" 
       @input="validatePassword" 
       @focus="showCriteria = true"
       @blur="showCriteria = false"
@@ -61,14 +61,14 @@
       v-model="confirmPassword" 
       type="password" 
       id="confirmPassword" 
-      placeholder="Confirm password" 
+      placeholder="Re-enter your password" 
       @input="validateConfirmPassword" 
       class="input-field"
     />
     <p v-if="confirmPasswordError" class="error-message">{{ confirmPasswordError }}</p>
 
     <!-- Sign Up Button -->
-    <button @click="register" class="signup-btn">Sign Up</button>
+    <button @click="register" class="signup-btn">Create Account</button>
 
     <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
   </div>
@@ -117,7 +117,7 @@ export default {
 
     const checkUsername = async () => {
       if (!username.value.trim()) {
-        usernameError.value = "Username is required.";
+        usernameError.value = "Please enter a username.";
         return;
       }
       const usersRef = collection(db, "users");
@@ -150,7 +150,7 @@ export default {
 
     const checkEmail = async () => {
       if (!email.value.trim()) {
-        emailError.value = "Email is required.";
+        emailError.value = "Email address is required.";
         return;
       }
       if (!email.value.includes("@")) {
@@ -215,7 +215,7 @@ export default {
           const userRef = doc(db, "users", user.uid);
           await updateDoc(userRef, { verified: true });
 
-          alert("Your email has been verified. Logging you in....");
+          alert("Your email has been verified. Please log in.");
           router.push({ path: '/login', query: { type: 'login' } });
         }
       }, 5000);
