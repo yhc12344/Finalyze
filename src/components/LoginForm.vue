@@ -2,7 +2,17 @@
   <div class="login-box">
     <h2>Sign in</h2>
     <input v-model="email" type="email" placeholder="Email" />
-    <input v-model="password" type="password" placeholder="Password" />
+    <div class="passwd-wrap">
+      <input 
+        :type="showPassword ? 'text' : 'password'"
+        placeholder="Password"
+        v-model="password"
+      />
+      <button type="button" @click="togglePassword" id="show-passwd">
+        <img :src="showPassword ? eyeClosed : eyeOpen" alt="Toggle Password" />
+      </button>
+    </div>
+
     <button @click="login">Login</button>
     <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
     <p><a @click="forgotPassword" href="#">Forgot Password?</a></p>
@@ -22,16 +32,24 @@ import { ref } from "vue";
 import { auth } from "../firebase";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { useRouter } from "vue-router";
+import eyeOpen from '@/assets/eye_open.svg'
+import eyeClosed from '@/assets/eye_closed.svg'
 
 export default {
   setup() {
     const email = ref("");
     const password = ref("");
+    const showPassword = ref(false)
     const errorMessage = ref("");
     const resetEmail = ref("");
     const resetMessage = ref("");
     const showResetModal = ref(false);
     const router = useRouter();
+
+
+    const togglePassword = () => {
+      showPassword.value = !showPassword.value
+    }
 
     const firebaseErrorMessages = {
       "auth/invalid-email": "The email address is not valid.",
@@ -100,6 +118,10 @@ export default {
     return {
       email,
       password,
+      showPassword,
+      togglePassword,
+      eyeOpen,
+      eyeClosed,
       errorMessage,
       login,
       forgotPassword,
@@ -173,5 +195,25 @@ button:disabled {
 
 .reset-message {
   color: green;
+}
+
+.passwd-wrap {
+  position: relative;
+}
+
+#show-passwd {
+  all: unset;
+  position: absolute;
+  right: 1rem;
+  top: 60%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  width: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+#show-passwd img {
+  width: 100%;
+  height: auto;
 }
 </style>
