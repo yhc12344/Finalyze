@@ -21,6 +21,7 @@
 import { ref } from "vue";
 import { auth } from "../firebase";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
+import { useRouter } from "vue-router";
 
 export default {
   setup() {
@@ -30,6 +31,7 @@ export default {
     const resetEmail = ref("");
     const resetMessage = ref("");
     const showResetModal = ref(false);
+    const router = useRouter();
 
     const firebaseErrorMessages = {
       "auth/invalid-email": "The email address is not valid.",
@@ -60,12 +62,12 @@ export default {
           errorMessage.value = "Please verify your email before logging in.";
           return;
         }
-
-        alert("Login successful!");
-        window.location.href = "/dashboard";
-      } catch (error) {
-        errorMessage.value = getErrorMessage(error);
-      }
+        
+        router.push("/mypage");
+        } catch (error) {
+          console.error("Login error:", error); 
+          errorMessage.value = getErrorMessage(error);
+        }
     };
 
     const forgotPassword = () => {
