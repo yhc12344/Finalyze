@@ -86,6 +86,12 @@ export default {
 
         await sendPasswordResetEmail(auth, resetEmail.value);
         resetMessage.value = "Password reset email sent! Check your inbox.";
+        
+        setTimeout(() => {
+          showResetModal.value = false;
+          resetMessage.value = "";
+          resetEmail.value = "";
+        }, 4000);
       } catch (error) {
         resetMessage.value = getErrorMessage(error);
       }
