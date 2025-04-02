@@ -39,16 +39,14 @@
 
     <!-- Password -->
     <label for="password">Password</label>
-    <input 
-      v-model="password" 
-      type="password" 
-      id="password" 
-      placeholder="Enter a secure password" 
-      @input="validatePassword" 
+    <PasswordInput
+      v-model="password"
+      placeholder="Enter a secure password"
+      @input="validatePassword"
       @focus="showCriteria = true"
       @blur="showCriteria = false"
-      class="input-field"
     />
+
     <div v-if="showCriteria" class="password-criteria">
       <p v-for="(error, index) in passwordError" :key="index" :class="{'valid': error.valid, 'invalid': !error.valid}">
         {{ error.message }}
@@ -57,14 +55,12 @@
 
     <!-- Confirm Password -->
     <label for="confirmPassword">Confirm Password</label>
-    <input 
-      v-model="confirmPassword" 
-      type="password" 
-      id="confirmPassword" 
-      placeholder="Re-enter your password" 
-      @input="validateConfirmPassword" 
-      class="input-field"
+    <PasswordInput
+      v-model="confirmPassword"
+      placeholder="Re-enter your password"
+      @input="validateConfirmPassword"
     />
+
     <p v-if="confirmPasswordError" class="error-message">{{ confirmPasswordError }}</p>
 
     <!-- Sign Up Button -->
@@ -78,6 +74,8 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { auth, db } from "../firebase";
+import PasswordInput from '@/components/PasswordInput.vue';
+
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification
@@ -93,6 +91,9 @@ import {
 } from "firebase/firestore";
 
 export default {
+  components: {
+    PasswordInput
+  },
   setup() {
     const router = useRouter();
 
@@ -169,6 +170,8 @@ export default {
       passwordError.value[2].valid = /[a-z]/.test(password.value);
       passwordError.value[3].valid = /\d/.test(password.value);
       passwordError.value[4].valid = /[!@#$%^&*(),.?":{}|<>]/.test(password.value);
+
+      validateConfirmPassword();
     };
 
     const validateConfirmPassword = () => {
