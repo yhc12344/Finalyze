@@ -30,6 +30,9 @@ app.get('/api/stocks', async (req, res) => {
     for (const symbol of symbols) {
         try {
             const queryOptions = { period1, period2, interval };
+
+            // result is fetched with date, open, high, low, close, adjClose, and volume data
+
             let result = await yahooFinance.historical(symbol, queryOptions);
 
             result.sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -41,8 +44,9 @@ app.get('/api/stocks', async (req, res) => {
                 }
                 return {
                     date: entry.date,
+                    adjClose: entry.adjClose, 
                     symbol: symbol,  
-                    pctChange: pctChange  
+                    pctChange: pctChange
                 };
             });
 

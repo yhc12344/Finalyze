@@ -88,14 +88,35 @@
         
         <div v-if="isLoading" class="loading-indicator">Loading...</div>
 
-        <div v-if="plotData">
-            <p>Clustering Plot</p>
-            <div id="scatter-matrix"></div>
-        </div>
+        <div class="visualization-grid">
+            <div v-if="plotData">
+                <p>Clustering Plot</p>
+                <div id="scatter-matrix"></div>
+            </div>
 
-        <div v-if="zoomedData">
-            <p>Zoomed-In Plot</p>
-            <div id="zoomed-plot"></div>
+            <div v-if="zoomedData">
+                <p>Zoomed-In Plot</p>
+                <div id="zoomed-plot"></div>
+            </div>
+
+            <div v-if="clusterAssignments" class="cluster-table">
+                <h3>Cluster Assignments</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Stocks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(stocks, cluster) in sortedClusterAssignments" :key="cluster">
+                            <td>{{ cluster }}</td>
+                            <td>{{ stocks.join(', ') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
         </div>
 
     </div>
@@ -123,7 +144,24 @@
                 isSubmitting: false,
                 seasonalTrends: false,
                 returnsVolatility: false,
-                isLoading: false
+                isLoading: false,
+                clusterAssignments: null,
+            }
+        },
+
+        computed: {
+            sortedClusterAssignments() {
+                if (!this.clusterAssignments) return null;
+   
+                const sortedEntries = Object.entries(this.clusterAssignments)
+                    .sort(([a], [b]) => parseInt(a) - parseInt(b));
+                
+                const result = {};
+                sortedEntries.forEach(([clusterNum, stocks]) => {
+                    result[`Cluster ${clusterNum}`] = stocks.sort();
+                });
+                
+                return result;
             }
         },
 
@@ -143,6 +181,8 @@
                 if (this.isFormValid()) {
                     if (this.plotData) {
                         Plotly.purge('scatter-matrix');
+                        this.zoomedData = null;
+                        this.clusterAssignments = null;
                     }
                     this.fetchAndPlotData();
                 }
@@ -227,9 +267,16 @@
                     const preparedData = this.prepareDataForClustering(seasonalData);
                     const optimalClusters = this.findOptimalClusters(preparedData);
                     const clusters = this.clusterData(preparedData, optimalClusters);
-
-                    console.log("K:", optimalClusters);
-                    console.log("clusters:", clusters);
+                    
+                    // Create cluster assignments object
+                    this.clusterAssignments = {};
+                    seasonalData.forEach((stock, index) => {
+                        const clusterNum = clusters[index] + 1;
+                        if (!this.clusterAssignments[clusterNum]) {
+                            this.clusterAssignments[clusterNum] = [];
+                        }
+                        this.clusterAssignments[clusterNum].push(stock.ticker);
+                    });
 
                     this.$nextTick(() => {
                         this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
@@ -299,7 +346,7 @@
             findOptimalClusters(data) {
                 let distortions = [];
 
-                for (let k = 1; k <= Math.min(20, data.length); k++) {
+                for (let k = 1; k <= Math.min(10, data.length); k++) {
                     let clusters = KMeans.kmeans(data, k);
                     let distortion = 0;
 
@@ -339,7 +386,6 @@
 
             plotSeasonalClusters(seasonalData, clusters, clusterCount) {
                 const axes = ['Spring', 'Summer', 'Fall', 'Winter'];
-
                 const scatterData = axes.map((axis) => seasonalData.map((item) => item[axis]));
                 const hoverLabel = seasonalData.map(item => item.ticker);
 
@@ -349,30 +395,32 @@
                 };
 
                 const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
-                const colors = clusters.map(cluster => clusterColors[cluster - 1] || 'gray');
+                const colors = clusters.map(cluster => clusterColors[cluster]);
 
-                const clusterLabels = Array.from({ length: clusterCount }, (_, index) => ({
-                    label: `Cluster ${index + 1}`,
-                    color: clusterColors[index]
-                }));
-
-                console.log("Cluster Labels:", clusterLabels);
-
-                const plotData = [{
-                    type: 'splom',
-                    dimensions: axes.map((axis, idx) => ({
-                        label: axis,
-                        values: scatterData[idx]
-                    })),
-                    text: hoverLabel,
-                    marker: {
-                        color: colors, 
-                        showscale: false 
-                    },
-                    diagonal: {
-                        visible: false  
-                    }
-                }];
+                const plotData = [];
+                const clusterNames = new Set();
+                
+                for (let i = 0; i < clusterCount; i++) {
+                    const clusterIndices = clusters.map((c, idx) => c === i ? idx : null).filter(v => v !== null);
+                    
+                    plotData.push({
+                        type: 'splom',
+                        dimensions: axes.map((axis, idx) => ({
+                            label: axis,
+                            values: clusterIndices.map(ci => seasonalData[ci][axis])
+                        })),
+                        text: clusterIndices.map(ci => seasonalData[ci].ticker),
+                        name: `Cluster ${i + 1}`,
+                        marker: {
+                            color: clusterColors[i],
+                            size: 8
+                        },
+                        showlegend: true,
+                        diagonal: {
+                            visible: false  
+                        }
+                    });
+                }
 
                 const layout = {
                     title: 'Seasonal Clusters',
@@ -380,7 +428,13 @@
                     hovermode: 'closest',
                     height: 600,
                     width: 600,
-                    showlegend: true, 
+                    legend: {
+                        title: {
+                            text: 'Clusters'
+                        },
+                        orientation: 'h',
+                        y: -0.2
+                    }
                 };
 
                 Plotly.newPlot('scatter-matrix', plotData, layout);
@@ -390,6 +444,11 @@
 
             setupClickEvent(seasonalData, clusters, clusterCount) {
                 const scatterMatrix = document.getElementById('scatter-matrix');
+                const generateColor = (index, total) => {
+                    const hue = (index / total) * 360;
+                    return `hsl(${hue}, 70%, 50%)`;
+                };
+                const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
 
                 scatterMatrix.on('plotly_click', (eventData) => {
                     if (eventData.points.length > 0) {
@@ -403,21 +462,25 @@
                         const yValues = seasonalData.map(item => item[yAxis]);
                         const hoverLabels = seasonalData.map(item => item.ticker);
 
-                        const generateColor = (index, total) => {
-                            const hue = (index / total) * 360;
-                            return `hsl(${hue}, 70%, 50%)`;
-                        };
+                        // Create a trace for each cluster in the zoomed plot
+                        const zoomedTraces = [];
+                        for (let i = 0; i < clusterCount; i++) {
+                            const clusterIndices = clusters.map((c, idx) => c === i ? idx : null).filter(v => v !== null);
+                            
+                            zoomedTraces.push({
+                                x: clusterIndices.map(ci => xValues[ci]),
+                                y: clusterIndices.map(ci => yValues[ci]),
+                                mode: 'markers',
+                                name: `Cluster ${i + 1}`,
+                                marker: { 
+                                    color: clusterColors[i],
+                                    size: 10 
+                                },
+                                text: clusterIndices.map(ci => hoverLabels[ci])
+                            });
+                        }
 
-                        const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
-                        const colors = clusters.map(cluster => clusterColors[cluster - 1] || 'gray');
-
-                        this.zoomedData = [{
-                            x: xValues,
-                            y: yValues,
-                            mode: 'markers',
-                            marker: { color: colors }, 
-                            text: hoverLabels, 
-                        }];
+                        this.zoomedData = zoomedTraces;
 
                         this.$nextTick(() => {
                             const zoomedPlotElement = document.getElementById('zoomed-plot');
@@ -427,7 +490,12 @@
                                     xaxis: { title: { text: xAxis } },
                                     yaxis: { title: { text: yAxis } },
                                     height: 500,
-                                    width: 500
+                                    width: 500,
+                                    legend: {
+                                        title: {
+                                            text: 'Clusters'
+                                        }
+                                    }
                                 };
 
                                 Plotly.newPlot('zoomed-plot', this.zoomedData, zoomedLayout);
@@ -502,6 +570,37 @@ label {
 
 .read-more-toggle:hover {
     color: #0056b3;
+}
+
+.cluster-table {
+    margin-top: 20px;
+    max-width: 800px;
+}
+
+.cluster-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cluster-table th, .cluster-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.cluster-table th {
+    background-color: #f2f2f2;
+}
+
+.cluster-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.visualization-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 30px;
+    margin-top: 20px;
 }
 
 </style>
