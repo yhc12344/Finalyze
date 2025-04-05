@@ -18,7 +18,7 @@
             <p>
                 Discover how stocks perform across different seasons of the year: <b>Spring, Summer, Fall, and Winter.</b> <br>
                 A <b> scatter matrix </b> visualizes how different stocks perform in each season, with each point representing a stock. 
-                The position of each point is based on the stock’s <b>average percentage price change</b> for each season. <br>
+                The position of each point is based on the stock's <b>average percentage price change</b> for each season. <br>
                 Stocks with similar seasonal trends are grouped into <b>clusters</b>, each assigned a unique color. 
                 This makes it easy to identify stocks that exhibit similar behavior across different seasons.
             </p>
@@ -181,6 +181,7 @@
                 if (this.isFormValid()) {
                     if (this.plotData) {
                         Plotly.purge('scatter-matrix');
+                        Plotly.purge('zoomed-plot');
                         this.zoomedData = null;
                         this.clusterAssignments = null;
                     }
@@ -224,7 +225,8 @@
                         }
                         tickerData[entry.symbol].push({
                             date: entry.date,
-                            pctChange: entry.pctChange
+                            pctChange: entry.pctChange,
+                            close: entry.close
                         });
                     });
                     
@@ -254,14 +256,14 @@
 
                 if (stockData) {
                     this.plotData = stockData;
-                    this.processDataAndPlot(stockData);
+                    await this.processDataAndPlot(stockData);
                 }
 
                 this.isSubmitting = false;
                 this.isLoading = false;
             },
 
-            processDataAndPlot(data) {
+            async processDataAndPlot(data) {
                 if (this.clusteringPlot === "Seasonal Trends") {
                     const seasonalData = this.fetchSeasonalData(data);
                     const preparedData = this.prepareDataForClustering(seasonalData);
@@ -281,10 +283,65 @@
                     this.$nextTick(() => {
                         this.plotSeasonalClusters(seasonalData, clusters, optimalClusters);
                     });
-                } else {
-                    // Handle Returns and Volatility case
-                    console.log("Returns and Volatility clustering not yet implemented");
+                } else if (this.clusteringPlot === "Returns and Volatility") {
+                    const returnsVolatilityData = this.calculateReturnsAndVolatility(data);
+                    const preparedData = this.prepareReturnsVolatilityData(returnsVolatilityData);
+                    const optimalClusters = this.findOptimalClusters(preparedData);
+                    const clusters = this.clusterData(preparedData, optimalClusters);
+                    
+                    // Create cluster assignments object
+                    this.clusterAssignments = {};
+                    returnsVolatilityData.forEach((stock, index) => {
+                        const clusterNum = clusters[index] + 1;
+                        if (!this.clusterAssignments[clusterNum]) {
+                            this.clusterAssignments[clusterNum] = [];
+                        }
+                        this.clusterAssignments[clusterNum].push(stock.symbol);
+                    });
+
+                    this.$nextTick(() => {
+                        this.plotReturnsVolatilityClusters(returnsVolatilityData, clusters, optimalClusters);
+                    });
                 }
+            },
+
+            calculateReturnsAndVolatility(data) {
+                return data.map(stock => {
+                    // Filter out days with missing data
+                    const validData = stock.data.filter(entry => entry.pctChange !== null);
+                    
+                    if (validData.length < 2) {
+                        return {
+                            symbol: stock.symbol,
+                            return: 0,
+                            volatility: 0
+                        };
+                    }
+
+                    // Calculate daily returns from percentage changes
+                    const dailyReturns = validData.map(entry => entry.pctChange / 100);
+                    
+                    // Calculate total return
+                    const totalReturn = dailyReturns.reduce((sum, ret) => sum + ret, 0);
+                    
+                    // Calculate annualized return (assuming 252 trading days)
+                    const annualizedReturn = (1 + totalReturn / dailyReturns.length) ** 252 - 1;
+                    
+                    // Calculate volatility (standard deviation of daily returns)
+                    const meanReturn = totalReturn / dailyReturns.length;
+                    const squaredDifferences = dailyReturns.map(ret => Math.pow(ret - meanReturn, 2));
+                    const variance = squaredDifferences.reduce((sum, val) => sum + val, 0) / dailyReturns.length;
+                    const volatility = Math.sqrt(variance) * Math.sqrt(252); // Annualized volatility
+
+                    return {
+                        symbol: stock.symbol,
+                        return: annualizedReturn,
+                        volatility: volatility
+                    };
+                });
+            },
+            prepareReturnsVolatilityData(data) {
+                return data.map(stock => [stock.return, stock.volatility]);
             },
 
             getSeason(month) {
@@ -442,7 +499,59 @@
                 this.setupClickEvent(seasonalData, clusters, clusterCount);
             },
 
-            setupClickEvent(seasonalData, clusters, clusterCount) {
+            plotReturnsVolatilityClusters(data, clusters, clusterCount) {
+                const generateColor = (index, total) => {
+                    const hue = (index / total) * 360;
+                    return `hsl(${hue}, 70%, 50%)`;
+                };
+
+                const clusterColors = Array.from({ length: clusterCount }, (_, index) => generateColor(index, clusterCount));
+
+                const plotData = [];
+                
+                for (let i = 0; i < clusterCount; i++) {
+                    const clusterIndices = clusters.map((c, idx) => c === i ? idx : null).filter(v => v !== null);
+                    
+                    plotData.push({
+                        x: clusterIndices.map(ci => data[ci].return),
+                        y: clusterIndices.map(ci => data[ci].volatility),
+                        mode: 'markers',
+                        type: 'scatter',
+                        text: clusterIndices.map(ci => data[ci].symbol),
+                        name: `Cluster ${i + 1}`,
+                        marker: {
+                            color: clusterColors[i],
+                            size: 12
+                        }
+                    });
+                }
+
+                const layout = {
+                    title: 'Returns vs Volatility Clustering',
+                    xaxis: {
+                        title: 'Annualized Return',
+                        tickformat: '.2%'
+                    },
+                    yaxis: {
+                        title: 'Annualized Volatility',
+                        tickformat: '.2%'
+                    },
+                    height: 600,
+                    width: 800,
+                    legend: {
+                        title: {
+                            text: 'Clusters'
+                        }
+                    },
+                    hovermode: 'closest'
+                };
+
+                Plotly.newPlot('scatter-matrix', plotData, layout);
+
+                this.setupClickEvent(data, clusters, clusterCount); 
+            },
+
+            setupClickEvent(data, clusters, clusterCount) {
                 const scatterMatrix = document.getElementById('scatter-matrix');
                 const generateColor = (index, total) => {
                     const hue = (index / total) * 360;
@@ -453,14 +562,21 @@
                 scatterMatrix.on('plotly_click', (eventData) => {
                     if (eventData.points.length > 0) {
                         const point = eventData.points[0];
-                        const xAxis = point.xaxis.title.text;
-                        const yAxis = point.yaxis.title.text;
+                        let xAxis, yAxis, xValues, yValues, hoverLabels;
 
-                        console.log(`Clicked on: ${xAxis} vs ${yAxis}`);
-
-                        const xValues = seasonalData.map(item => item[xAxis]);
-                        const yValues = seasonalData.map(item => item[yAxis]);
-                        const hoverLabels = seasonalData.map(item => item.ticker);
+                        if (this.clusteringPlot === "Seasonal Trends") {
+                            xAxis = point.xaxis.title.text;
+                            yAxis = point.yaxis.title.text;
+                            xValues = data.map(item => item[xAxis]);
+                            yValues = data.map(item => item[yAxis]);
+                            hoverLabels = data.map(item => item.ticker);
+                        } else { // Returns and Volatility
+                            xAxis = "Return";
+                            yAxis = "Volatility";
+                            xValues = data.map(item => item.return);
+                            yValues = data.map(item => item.volatility);
+                            hoverLabels = data.map(item => item.symbol);
+                        }
 
                         // Create a trace for each cluster in the zoomed plot
                         const zoomedTraces = [];
@@ -487,8 +603,14 @@
                             if (zoomedPlotElement) {
                                 const zoomedLayout = {
                                     title: `${xAxis} vs ${yAxis} (Zoomed In)`,
-                                    xaxis: { title: { text: xAxis } },
-                                    yaxis: { title: { text: yAxis } },
+                                    xaxis: { 
+                                        title: { text: xAxis },
+                                        tickformat: this.clusteringPlot === "Returns and Volatility" ? '.2%' : ''
+                                    },
+                                    yaxis: { 
+                                        title: { text: yAxis },
+                                        tickformat: this.clusteringPlot === "Returns and Volatility" ? '.2%' : ''
+                                    },
                                     height: 500,
                                     width: 500,
                                     legend: {
