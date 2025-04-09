@@ -10,22 +10,28 @@ app.use(express.json());
 
 // API endpoint to fetch historical stock data
 app.get('/api/stocks', async (req, res) => {
-    const { index, period1, period2, interval } = req.query;
+    const { index, period1, period2, mode, symbol, interval } = req.query;
 
-    if (!index || !period1 || !period2 || !interval) {
+    if (!period1 || !period2 || !interval) {
         return res.status(400).json({ message: "Missing required parameters" });
     }
 
     let symbols = [];
-    const results = []; 
 
-    if (index === "OEX") {
-        symbols = oexSymbols;
-    } else if (index === "NDX") {
-        symbols = ndxSymbols;
-    } else if (index === "DJIA") {
-        symbols = djiaSymbols;
+    if (mode === "index") {
+        // Fetch all symbols in the specified index
+        if (index === "OEX") {
+            symbols = oexSymbols;
+        } else if (index === "NDX") {
+            symbols = ndxSymbols;
+        } else if (index === "DJIA") {
+            symbols = djiaSymbols;
+        }
+    } else if (mode === "single") {
+        symbols = [symbol];
     }
+
+    const results = []; 
 
     for (const symbol of symbols) {
         try {

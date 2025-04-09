@@ -42,7 +42,7 @@
         <div class="form-group flex-container">
             <div>
                 <form>
-                    <label for="clusteringPlot">Type of Clustering Plot:</label>
+                    <label for="clusteringPlot">Type of Clustering Plot</label>
                     <select id="clusteringPlot" v-model="clusteringPlot" required>
                         <option disabled value="">Please select</option>
                         <option value="Seasonal Trends">Seasonal Trends</option>
@@ -52,7 +52,7 @@
             </div>
 
             <div>
-                <label for="startDate">Start Date of Prediction:</label>
+                <label for="startDate">Start Date of Prediction</label>
                 <input
                     type="date"
                     id="startDate"
@@ -63,7 +63,7 @@
             </div>
 
             <div>
-                <label for="stockIndex">Stock Index:</label>
+                <label for="stockIndex">Stock Index</label>
                 <input
                     type="text"
                     id="stockIndex"
@@ -128,16 +128,19 @@
     import * as KMeans from 'ml-kmeans';
     import Plotly from 'plotly.js-dist';
 
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
     export default {
         name: "Clustering",
         data() {
             return {
                 clusteringPlot: "",
                 startDate: "",
-                maxDate: new Date().toISOString().split("T")[0],
+                maxDate: yesterday.toISOString().split("T")[0],
                 stockIndex: "",
-                stockIndices: ["DJIA", "NDX", "OEX"],
-                filteredStockIndices: ["DJIA", "NDX", "OEX"],
+                stockIndices: ["Dow Jones", "NSADAQ-100", "S&P 100"],
+                filteredStockIndices: ["Dow Jones", "NASDAQ-100", "S&P 100"],
                 errorMessage: "",
                 plotData: null,
                 zoomedData: null,
@@ -181,9 +184,11 @@
                 if (this.isFormValid()) {
                     if (this.plotData) {
                         Plotly.purge('scatter-matrix');
-                        Plotly.purge('zoomed-plot');
-                        this.zoomedData = null;
-                        this.clusterAssignments = null;
+                        if (this.zoomedData) {
+                            Plotly.purge('zoomed-plot');
+                            this.zoomedData = null;
+                            this.clusterAssignments = null;
+                        }
                     }
                     this.fetchAndPlotData();
                 }
@@ -207,10 +212,20 @@
             },
 
             async fetchStockData(index) {
+                var indexParam = ""
+                if (index == "S&P 100") {
+                    indexParam = "OEX"
+                } else if (index == "NASDAQ 100") {
+                    indexParam = "NDX"
+                } else {
+                    indexParam = "DJIA"
+                }
+
                 try {
                     const response = await axios.get(`http://localhost:3000/api/stocks`, {
                         params: {
-                            index: index,
+                            mode: "index",
+                            index: indexParam,
                             period1: this.startDate,
                             period2: this.maxDate,
                             interval: "1d"
