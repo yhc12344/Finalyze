@@ -2,7 +2,7 @@
   <nav class="navbar">
     <!-- Left side with logo and brand -->
     <div class="navbar-left">
-      <img src="@/assets/logo.png" alt="Finalize Logo" class="navbar-logo" />
+      <img src="@/assets/logo.png" alt="Finalyze Logo" class="navbar-logo" />
       <span class="navbar-brand">Finalyze</span>
     </div>
 
@@ -145,6 +145,8 @@ export default {
   width: 32px;
   height: 32px;
   object-fit: contain;
+  transform: scale(1.8);
+  transform-origin: center;
 }
 
 .navbar-brand {
