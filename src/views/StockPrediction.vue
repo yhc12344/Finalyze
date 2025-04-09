@@ -268,6 +268,7 @@ export default {
 
 <style scoped>
 .stock-prediction-page {
+  font-family: Arial, Helvetica, sans-serif;
   padding: 20px;
   max-width: 1200px;
   margin: 0 auto;
@@ -287,7 +288,7 @@ export default {
 
 button {
   padding: 10px 15px;
-  background-color: #4CAF50;
+  background-color: #299d8f;
   color: white;
   border: none;
   border-radius: 4px;

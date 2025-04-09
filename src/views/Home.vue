@@ -69,7 +69,7 @@ p {
 .feature-button {
   padding: 12px 20px;
   font-size: 18px;
-  background-color: #4CAF50;
+  background-color: #299d8f;
   color: white;
   border: none;
   border-radius: 5px;
@@ -78,7 +78,7 @@ p {
 }
 
 .feature-button:hover {
-  background-color: #45a049;
+  background-color: #a9d8d9;
 }
 
 /* Add responsive design for mobile screens */

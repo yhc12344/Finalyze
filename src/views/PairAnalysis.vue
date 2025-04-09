@@ -683,7 +683,7 @@ h1 {
 }
 
 .analyze-button {
-  background-color: #007bff;
+  background-color: #299d8f;
   color: white;
   padding: 0.75rem 2rem;
   font-size: 1rem;

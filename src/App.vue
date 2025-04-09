@@ -1,15 +1,14 @@
 <template>
-  <div id="app">
+  <div class="app-container">
     <Navbar />
-    <router-view></router-view>  <!-- This will render the routed components -->
+    <main class="main-content">
+      <router-view />
+    </main>
   </div>
 </template>
 
 <script>
-//import Clustering from './views/Clustering.vue'
 import Navbar from './components/Navbar.vue'; 
-
-
 
 export default {
   name: 'App',
@@ -19,3 +18,15 @@ export default {
 }
 
 </script>
+
+<style>
+.app-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  padding-top: 70px; /* Navbar height */
+}
+</style>
