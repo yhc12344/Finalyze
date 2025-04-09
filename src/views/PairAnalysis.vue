@@ -2,7 +2,7 @@
   <div class="pair-analysis">
     <h1>Stock Pair Analysis</h1>
     
-    <div class="form-container">
+    <div class="inline-input-group">
       <!-- Stock Index Selection -->
       <div class="form-group">
         <label for="stockIndex">Stock Index</label>
@@ -16,39 +16,39 @@
           class="form-input"
           placeholder="Select or type an index"
         />
+
+        <datalist id="stockIndices">
+          <option v-for="index in filteredStockIndices" v-bind:key="index" v-bind:value="index" />
+        </datalist>
+
       </div>
 
-      <datalist id="stockIndices">
-          <option v-for="index in filteredStockIndices" v-bind:key="index" v-bind:value="index" />
-      </datalist>
+      <!-- Stock A Input -->
+      <div class="form-group">
+        <label for="stockA">Stock A</label>
+        <input 
+          v-model="stockA" 
+          type="text" 
+          id="stockA" 
+          list="stockSymbols" 
+          required 
+          placeholder="Select first stock" 
+          class="form-input"
+        />
+      </div>
 
-      <!-- Stock Pair Input -->
-      <div class="stock-pair-container">
-        <div class="form-group">
-          <label for="stockA">Stock A</label>
-          <input 
-            v-model="stockA" 
-            type="text" 
-            id="stockA" 
-            list="stockSymbols" 
-            required 
-            placeholder="Select first stock" 
-            class="form-input"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="stockB">Stock B</label>
-          <input 
-            v-model="stockB" 
-            type="text" 
-            id="stockB" 
-            list="stockSymbols" 
-            required 
-            placeholder="Select second stock" 
-            class="form-input"
-          />
-        </div>
+      <!-- Stock B Input -->
+      <div class="form-group">
+        <label for="stockB">Stock B</label>
+        <input 
+          v-model="stockB" 
+          type="text" 
+          id="stockB" 
+          list="stockSymbols" 
+          required 
+          placeholder="Select second stock" 
+          class="form-input"
+        />
       </div>
 
       <datalist id="stockSymbols">
@@ -60,50 +60,50 @@
         />
       </datalist>
 
-      <!-- Date Range Input -->
-      <div class="date-range-container">
-        <label class="date-range-label">Date Range</label>
-        
-        <div class="date-input-group">
-          <div class="form-group">
-            <label for="start-date">Start Date</label>
-            <input 
-              v-model="startDate" 
-              type="date" 
-              required 
-              :max="endDate || maxDate" 
-              id="start-date" 
-              class="form-input"
-            />
-          </div>
+    </div>
+
+    <div class="date-range-container">
+      <label class="date-range-label">Date Range</label>
+      
+      <div class="date-input-group">
+        <div class="form-group">
+          <label for="start-date">Start Date</label>
+          <input 
+            v-model="startDate" 
+            type="date" 
+            required 
+            :max="endDate || maxDate" 
+            id="start-date" 
+            class="form-input"
+          />
+        </div>
           
-          <div class="form-group">
-            <label for="end-date">End Date</label>
-            <input 
-              v-model="endDate" 
-              type="date" 
-              required 
-              :max="maxDate" 
-              id="end-date" 
-              class="form-input"
-            />
-          </div>
+        <div class="form-group">
+          <label for="end-date">End Date</label>
+          <input 
+            v-model="endDate" 
+            type="date" 
+            required 
+            :max="maxDate" 
+            id="end-date" 
+            class="form-input"
+          />
         </div>
       </div>
-
-      <!-- Submit Button -->
-      <div class="form-group button-container">
-        <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
-      </div>
-        
-      <div id="plot" style="width: 100%; height: 500px;"></div>
-      <div id="zScorePlot" style="width: 100%; height: 400px;"></div>
-      <div id="spreadPlot" style="width: 100%; height: 400px;"></div>
-
     </div>
-    
-  </div>
 
+    <div class="form-group button-container">
+      <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
+    </div>
+      
+    <div v-if="isSubmitted">
+      <div id="plot" style="width: 60%; height: 500px;"></div>
+      <div id="spreadPlot" style="width: 60%; height: 400px;"></div>
+      <div id="zScorePlot" style="width: 60%; height: 400px;"></div>
+    </div>
+
+  </div>
+    
 </template>
 
 <script>
@@ -125,6 +125,7 @@
           selectedIndex: "",
           stockA: "",
           stockB: "",
+          isSubmitted: false,
           
           oexSymbols: {
             AAPL: "Apple Inc.",
@@ -454,7 +455,8 @@
         async fetchStockData() {
           if (!this.validateStockPair() || !this.validateDates()) return;
 
-          // Fetch stock data and perform analysis
+          this.isSubmitted = true;
+
           try {
             const responseA = await axios.get(`http://localhost:3000/api/stocks`, {
                 params: {
@@ -498,13 +500,41 @@
 
             //Price Series Plot
             Plotly.newPlot('plot', [traceA, traceB], {
-              title: 'Stock Price Trend',
+              title: {
+                text: 'Stock Price Trend',
+                x: 0.5,
+                xanchor: 'center',
+                font: {
+                  size: 18
+                }
+              },
               xaxis: { title: 'Date' },
               yaxis: { title: 'Price (USD)' }
             });
 
 
             const spread = stockAPrices.map((a, i) => a - stockBPrices[i]);
+            
+            Plotly.newPlot('spreadPlot', [{
+              x: dates,
+              y: spread,
+              type: 'line',
+              name: 'Spread (A − B)',
+              line: { color: 'orange' }
+            }], {
+              title: {
+                text: 'Price Spread',
+                x: 0.5, // Center title
+                xanchor: 'center',
+                font: {
+                  size: 18
+                }
+              },
+              xaxis: { title: 'Date' },
+              yaxis: { title: 'Price Difference (USD)' }
+            });
+
+
             const mean = spread.reduce((sum, val) => sum + val, 0) / spread.length;
             const stdDev = Math.sqrt(
               spread.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / spread.length
@@ -512,10 +542,9 @@
 
             const zScores = spread.map((val) => (val - mean) / stdDev);
 
-            // Trace for Z-Score Line
             const zScoreTrace = {
-              x: dates,                   // Dates on x-axis
-              y: zScores,                 // Z-Scores on y-axis
+              x: dates,                  
+              y: zScores,              
               type: 'line',
               name: 'Z-Score',
               line: { color: 'purple' }
@@ -547,31 +576,26 @@
               line: { color: 'black', dash: 'dot' }
             };
 
-            // Combine traces
             const data = [zScoreTrace, upperThreshold, lowerThreshold, meanLine];
 
             // Layout
+            const title = `Z-Score of Spread (${this.stockA.split(" - ")[1]} vs. ${this.stockB.split(" - ")[1]})`;
+
             const layout = {
-              title: 'Z-Score of Spread (Stock A vs. Stock B)',
+              title: {
+                text: title,
+                x: 0.5,
+                xanchor: 'center',
+                font: {
+                  size: 18
+                }
+              },
               xaxis: { title: 'Date' },
               yaxis: { title: 'Z-Score' },
               hovermode: 'closest'
             };
 
-            // Render the plot
             Plotly.newPlot('zScorePlot', data, layout);
-
-            Plotly.newPlot('spreadPlot', [{
-              x: dates,
-              y: spread,
-              type: 'line',
-              name: 'Spread (A − B)',
-              line: { color: 'orange' }
-            }], {
-              title: 'Price Spread',
-              xaxis: { title: 'Date' },
-              yaxis: { title: 'Price Difference (USD)' }
-            });
 
           } catch (error) {
             console.error('Error fetching stock data:', error);
@@ -583,105 +607,102 @@
 
 <style scoped>
 .pair-analysis {
-  max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2rem 100px;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 h1 {
   text-align: center;
   margin-bottom: 2rem;
-  font-size: 2.5rem;
 }
 
-.form-container {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 2rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  margin-bottom: 2rem;
+.inline-input-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
 }
 
-.form-group.button-container {
-  text-align: center;
+.inline-input-group .form-group {
+  flex: 1 1 30%;
+  min-width: 180px;
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #2c3e50;
+  margin-bottom: 0.5rem;
 }
 
 .form-input {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
   font-size: 1rem;
-  transition: border-color 0.3s;
+  transition: border 0.3s;
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
-}
-
-.stock-pair-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
 }
 
 .date-range-container {
-  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .date-range-label {
-  display: block;
-  margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  display: block;
 }
 
 .date-input-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.date-input-group .form-group {
+  flex: 1 1 45%;
+}
+
+.button-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
 }
 
 .analyze-button {
-  padding: 0.75rem 1.5rem;
+  background-color: #007bff;
+  color: white;
+  padding: 0.75rem 2rem;
   font-size: 1rem;
+  border: none;
+  border-radius: 0.5rem;
   cursor: pointer;
   transition: background-color 0.3s;
-  width: 60%;
 }
 
 .analyze-button:hover {
-  background-color: #2980b9;
+  background-color: #0056b3;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .stock-pair-container,
-  .date-input-group {
-    grid-template-columns: 1fr;
-  }
-  
-  .pair-analysis {
-    padding: 1rem;
-  }
-  
-  .form-container {
-    padding: 1rem;
-  }
+#plot,
+#spreadPlot,
+#zScorePlot {
+  margin: 2rem auto;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
 }
 </style>
