@@ -11,14 +11,17 @@
       <router-link to="/" class="nav-link" active-class="active">
         <button class="nav-button">Home</button>
       </router-link>
-      <router-link to="/clustering" class="nav-link" active-class="active">
-        <button class="nav-button">Clustering</button>
-      </router-link>
+      
       <router-link to="/stockprediction" class="nav-link" active-class="active">
         <button class="nav-button">Stock Prediction</button>
       </router-link>
+
+      <router-link to="/clustering" class="nav-link" active-class="active">
+        <button class="nav-button">Clustering Analysis</button>
+      </router-link>
+
       <router-link to="/pairanalysis" class="nav-link" active-class="active">
-        <button class="nav-button">Pair Analysis</button>
+        <button class="nav-button">Stock Pair Analysis</button>
       </router-link>
     </div>
 

@@ -52,7 +52,7 @@
             </div>
 
             <div>
-                <label for="startDate">Start Date of Prediction</label>
+                <label for="startDate">Start Date of Analysis</label>
                 <input
                     type="date"
                     id="startDate"

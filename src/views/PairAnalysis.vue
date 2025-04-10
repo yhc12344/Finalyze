@@ -96,10 +96,56 @@
       <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
     </div>
       
-    <div v-if="isSubmitted">
-      <div id="plot" style="width: 60%; height: 500px;"></div>
-      <div id="spreadPlot" style="width: 60%; height: 400px;"></div>
-      <div id="zScorePlot" style="width: 60%; height: 400px;"></div>
+    <div v-if="isSubmitted" class="visualization">
+     
+      <div id="plot" style="width: 100%; height: 500px;"></div>
+      <div id="spreadPlot" style="width: 100%; height: 500px;"></div>
+      <div id="zScorePlot" style="width: 100%; height: 500px;"></div>
+      
+      <div class="metrics-table">
+        <h2>Pair Analysis Metrics</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Value</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Correlation</td>
+              <td>{{ metrics.correlation.toFixed(3) }}</td>
+              <td>{{ getCorrelationInterpretation(metrics.correlation) }}</td>
+            </tr>
+            <tr>
+              <td>Cointegration (ADF t-stat)</td>
+              <td>{{ metrics.cointegrationTStat.toFixed(4) }}</td>
+              <td>{{ metrics.cointegrationTStat < -2.9 ? 'Likely cointegrated' : 'Not cointegrated' }}</td>
+            </tr>
+            <tr>
+              <td>Hedge Ratio (β)</td>
+              <td>{{ metrics.hedgeRatio.toFixed(4) }}</td>
+              <td>Optimal ratio for hedging</td>
+            </tr>
+            <tr>
+              <td>Spread Mean</td>
+              <td>{{ metrics.spreadMean.toFixed(2) }}</td>
+              <td>Average price difference</td>
+            </tr>
+            <tr>
+              <td>Spread Std Dev</td>
+              <td>{{ metrics.spreadStdDev.toFixed(2) }}</td>
+              <td>Volatility of spread</td>
+            </tr>
+            <tr>
+              <td>Half-Life (days)</td>
+              <td>{{ metrics.halfLife.toFixed(1) }}</td>
+              <td>Mean reversion speed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
   </div>
@@ -367,6 +413,16 @@
             V: "Visa",
             WMT: "Walmart"
           },
+
+          metrics: {
+            correlation: 0,
+            cointegrationTStat: 1,
+            hedgeRatio: 0,
+            spreadMean: 0,
+            spreadStdDev: 0,
+            halfLife: 0
+          },
+
         };
       },
 
@@ -390,12 +446,10 @@
 
         computedMaxStartDate() {
           if (this.endDate) {
-            // If endDate is set, maxStartDate is one day before endDate
             const endDateObj = new Date(this.endDate);
             endDateObj.setDate(endDateObj.getDate() - 1);
             return endDateObj.toISOString().split("T")[0];
           } else {
-            // If no endDate, maxStartDate is one day before maxDate (yesterday)
             const maxDateObj = new Date(this.maxDate);
             maxDateObj.setDate(maxDateObj.getDate() - 1);
             return maxDateObj.toISOString().split("T")[0];
@@ -414,7 +468,6 @@
       },
 
       created() {
-        // Initialize maxStartDate
         this.updateMaxStartDate();
       },
 
@@ -430,7 +483,6 @@
           this.maxStartDate = this.computedMaxStartDate;
         },
 
-        // Validate the stock pair
         validateStockPair() {
           if (stockA == stockB) {
             alert("Invalid stock pair entry. Stock A and Stock B can't be the same");
@@ -439,7 +491,6 @@
           return true;
         },
 
-        // Validate the dates
         validateDates() {
           if (this.endDate > this.yesterday) {
             alert('Dates cannot be in the future.');
@@ -513,8 +564,20 @@
             });
 
 
-            const spread = stockAPrices.map((a, i) => a - stockBPrices[i]);
+            this.metrics.correlation = this.calculateCorrelation(stockAPrices, stockBPrices);
+            this.metrics.hedgeRatio = this.calculateHedgeRatio(stockAPrices, stockBPrices);
+            this.metrics.cointegrationTStat = this.calculateCointegration(stockAPrices, stockBPrices);
+
+
+            const spread = stockAPrices.map((a, i) => a - this.metrics.hedgeRatio * stockBPrices[i]);
+            this.metrics.spreadMean = spread.reduce((sum, val) => sum + val, 0) / spread.length;
+            this.metrics.spreadStdDev = Math.sqrt(
+              spread.reduce((sum, val) => sum + Math.pow(val - this.metrics.spreadMean, 2), 0) / spread.length
+            );
+            this.metrics.halfLife = this.calculateHalfLife(spread);
             
+
+            //Spread Plot
             Plotly.newPlot('spreadPlot', [{
               x: dates,
               y: spread,
@@ -535,12 +598,7 @@
             });
 
 
-            const mean = spread.reduce((sum, val) => sum + val, 0) / spread.length;
-            const stdDev = Math.sqrt(
-              spread.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / spread.length
-            );
-
-            const zScores = spread.map((val) => (val - mean) / stdDev);
+            const zScores = spread.map((val) => (val - this.metrics.spreadMean) / this.metrics.spreadStdDev);
 
             const zScoreTrace = {
               x: dates,                  
@@ -550,10 +608,9 @@
               line: { color: 'purple' }
             };
 
-            // Threshold Lines (e.g., ±2 standard deviations)
             const upperThreshold = {
               x: dates,
-              y: Array(dates.length).fill(2),  // Horizontal line at +2
+              y: Array(dates.length).fill(2), 
               type: 'line',
               name: '+2σ',
               line: { color: 'red', dash: 'dash' }
@@ -561,24 +618,21 @@
 
             const lowerThreshold = {
               x: dates,
-              y: Array(dates.length).fill(-2), // Horizontal line at -2
+              y: Array(dates.length).fill(-2),
               type: 'line',
               name: '-2σ',
-              line: { color: 'green', dash: 'dash' }
+              line: { color: 'blue', dash: 'dash' }
             };
 
-            // Mean Line (Zero for standardized z-scores)
             const meanLine = {
               x: dates,
-              y: Array(dates.length).fill(0),  // Horizontal line at 0
+              y: Array(dates.length).fill(0), 
               type: 'line',
               name: 'Mean',
               line: { color: 'black', dash: 'dot' }
             };
 
             const data = [zScoreTrace, upperThreshold, lowerThreshold, meanLine];
-
-            // Layout
             const title = `Z-Score of Spread (${this.stockA.split(" - ")[1]} vs. ${this.stockB.split(" - ")[1]})`;
 
             const layout = {
@@ -601,8 +655,99 @@
             console.error('Error fetching stock data:', error);
           }
         },
+
+        calculateCorrelation(stockAPrices, stockBPrices) {
+          const n = stockAPrices.length;
+          let sumA = 0, sumB = 0, sumAB = 0, sumA2 = 0, sumB2 = 0;
+          
+          for (let i = 0; i < n; i++) {
+            sumA += stockAPrices[i];
+            sumB += stockBPrices[i];
+            sumAB += stockAPrices[i] * stockBPrices[i];
+            sumA2 += stockAPrices[i] * stockAPrices[i];
+            sumB2 += stockBPrices[i] * stockBPrices[i];
+          }
+          
+          const numerator = sumAB - (sumA * sumB) / n;
+          const denominator = Math.sqrt((sumA2 - (sumA ** 2) / n) * (sumB2 - (sumB ** 2) / n));
+          
+          return numerator / denominator;
+        },
+  
+        calculateCointegration(stockAPrices, stockBPrices) {
+          const hedgeRatio = this.calculateHedgeRatio(stockAPrices, stockBPrices);
+          const spread = stockAPrices.map((a, i) => a - hedgeRatio * stockBPrices[i]);
+
+          const deltaY = [];
+          const laggedY = [];
+
+          for (let i = 1; i < spread.length; i++) {
+              deltaY.push(spread[i] - spread[i - 1]);
+              laggedY.push(spread[i - 1]);
+          }
+
+          const n = deltaY.length;
+          const sumY = laggedY.reduce((a, b) => a + b, 0);
+          const sumDeltaY = deltaY.reduce((a, b) => a + b, 0);
+          const sumYLaggedDeltaY = laggedY.reduce((acc, val, i) => acc + val * deltaY[i], 0);
+          const sumYLaggedSq = laggedY.reduce((a, b) => a + b * b, 0);
+
+          const beta = (sumYLaggedDeltaY - (sumY * sumDeltaY) / n) / (sumYLaggedSq - (sumY * sumY) / n);
+          const alpha = (sumDeltaY - beta * sumY) / n;
+
+          const residuals = deltaY.map((val, i) => val - (alpha + beta * laggedY[i]));
+          const stdError = Math.sqrt(residuals.reduce((a, e) => a + e * e, 0) / (n - 2));
+          const seBeta = stdError / Math.sqrt(sumYLaggedSq - (sumY * sumY) / n);
+          const tStat = beta / seBeta;
+
+          return tStat;
+        },
+        
+        calculateHedgeRatio(stockAPrices, stockBPrices) {
+            const n = stockAPrices.length;
+            const sumX = stockBPrices.reduce((a, b) => a + b, 0);
+            const sumY = stockAPrices.reduce((a, b) => a + b, 0);
+            const sumXY = stockBPrices.reduce((acc, val, i) => acc + val * stockAPrices[i], 0);
+            const sumXX = stockBPrices.reduce((acc, val) => acc + val * val, 0);
+            return (sumXY - (sumX * sumY) / n) / (sumXX - (sumX * sumX) / n);
+        },
+  
+        calculateHalfLife(spread) {
+          const spreadChanges = [];
+          const laggedSpread = [];
+          
+          for (let i = 1; i < spread.length; i++) {
+            spreadChanges.push(spread[i] - spread[i-1]);
+            laggedSpread.push(spread[i-1]);
+          }
+          
+          const n = spreadChanges.length;
+          let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+          
+          for (let i = 0; i < n; i++) {
+            sumX += laggedSpread[i];
+            sumY += spreadChanges[i];
+            sumXY += laggedSpread[i] * spreadChanges[i];
+            sumX2 += laggedSpread[i] * laggedSpread[i];
+          }
+          
+          const beta = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+          const halfLife = -Math.log(2) / beta;
+          
+          return halfLife;
+        },
+  
+        getCorrelationInterpretation(value) {
+          const absValue = Math.abs(value);
+          if (absValue >= 0.8) return 'Very strong relationship';
+          if (absValue >= 0.6) return 'Strong relationship';
+          if (absValue >= 0.4) return 'Moderate relationship';
+          if (absValue >= 0.2) return 'Weak relationship';
+          return 'Very weak or no relationship';
+        },
       },
     };
+
 </script>
 
 <style scoped>
@@ -613,7 +758,7 @@
 }
 
 h1 {
-  text-align: center;
+  text-align: left;
   margin-bottom: 2rem;
 }
 
@@ -697,12 +842,54 @@ h1 {
   background-color: #0056b3;
 }
 
-#plot,
-#spreadPlot,
-#zScorePlot {
-  margin: 2rem auto;
+.visualization {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+#plot, #spreadPlot, #zScorePlot  {
+  margin: 0 auto;
   background-color: white;
   border: 1px solid #ddd;
   border-radius: 0.5rem;
 }
+
+.metrics-table {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem;
+  border: 1px solid #ddd;
+}
+
+.metrics-table h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.metrics-table table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.metrics-table th, .metrics-table td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.metrics-table th {
+  background-color: #f4f6f8;
+  font-weight: 600;
+  color: #333;
+}
+
+.metrics-table tr:hover {
+  background-color: #fafafa;
+  transition: background-color 0.2s ease-in-out;
+}
+
 </style>
