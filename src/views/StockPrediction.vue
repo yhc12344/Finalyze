@@ -2,6 +2,31 @@
   <div class="stock-prediction-page">
     <h2>Stock Price Prediction</h2>
     
+    <p>
+      Make informed investment decisions using our machine learning-powered price prediction feature.
+      By analyzing historical price data, the model forecasts future stock prices and visualizes trends
+      with predicted vs. actual price lines. This allows you to spot potential movements and make timely
+      trades based on data-driven insights. Simply select a stock, time range and let the model do the rest.
+    </p>
+
+    <h3>
+      How it works
+      <span @click="toggleReadMore('showPriceExplanation')" class="read-more-toggle">
+        {{ showPriceExplanation ? 'Read less' : 'Read more' }}
+      </span>
+    </h3>
+    <div v-if="showPriceExplanation" class="clustering-description">
+      <p>
+        The prediction system uses historical data and machine learning models — <b>Linear Regression</b>, <b>Random Forest</b>, and <b>XGBoost</b> —
+        to forecast stock prices for up to 30 days. Once a stock index and ticker are selected, the model is trained on historical price data between
+        your chosen dates. The prediction results are then displayed through interactive line graphs comparing actual and forecasted prices.
+        <br><br>
+        For non-linear models like Random Forest and XGBoost, the feature also includes a <b>feature importance plot</b> to show which factors most
+        influence the predictions. Performance metrics such as <b>MSE</b>, <b>RMSE</b>, and <b>R²</b> are provided to help you evaluate model accuracy
+        and reliability.
+      </p>
+    </div>
+
     <div class="prediction-controls">
       <div class="form-group">
         <label for="stockIndex">Stock Index:</label>
@@ -147,6 +172,7 @@ export default {
       ticker: "",
       startDate: "",
       endDate: "",
+      showPriceExplanation: false,
       maxDate: new Date().toISOString().split("T")[0],
       modelType: "linear",
       forecastDays: 7,
@@ -415,6 +441,10 @@ export default {
   }
   },
   methods: {
+    toggleReadMore(section) {
+                this[section] = !this[section]; 
+    },
+
     filterStockIndices() {
       const query = this.stockIndex.toUpperCase();
       this.filteredStockIndices = this.stockIndices.filter((index) =>
@@ -618,6 +648,17 @@ button:disabled {
 
 .feature-importance {
   grid-column: 1 / -1;
+}
+
+.read-more-toggle {
+  color: #007bff;           
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.read-more-toggle:hover {
+  color: #0056b3;           
 }
 
 @media (max-width: 768px) {

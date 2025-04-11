@@ -1,7 +1,30 @@
 <template>
   <div class="pair-analysis">
     <h1>Stock Pair Analysis</h1>
-    
+      
+    <p>
+      Identify strategic trading opportunities with our Stock Pair Analysis tool. This feature compares two stocks
+      over a selected time range to assess their statistical relationship. By analyzing correlation, cointegration,
+      and spread behavior, it reveals whether the pair moves together and whether one can hedge the other.
+      Visual plots like price trends, spread charts, and Z-score graphs help you detect entry/exit points for
+      pairs trading or diversification strategies.
+    </p>
+
+    <h3>
+      How it works
+      <span @click="toggleReadMore('showPairExplanation')" class="read-more-toggle">
+        {{ showPairExplanation ? 'Read less' : 'Read more' }}
+      </span>
+    </h3>
+
+    <div v-if="showPairExplanation" class="explanation">
+      <p>
+        The system calculates key metrics such as <b>correlation</b>, <b>cointegration (ADF t-statistic)</b>, and <b>hedge ratio</b>
+        to measure the strength and nature of the relationship between two stocks. It also computes the <b>spread</b> between the pair,
+        then analyzes its <b>mean, standard deviation, and half-life</b> to assess how fast it reverts to the mean. Z-score plots and
+        spread trends help users visualize potential entry and exit signals for trading the pair.
+      </p>
+    </div>
     <div class="inline-input-group">
       <!-- Stock Index Selection -->
       <div class="form-group">
@@ -169,6 +192,7 @@
           stockIndices: ["Dow Jones", "NSADAQ", "S&P 100"],
           filteredStockIndices: ["Dow Jones", "NASDAQ", "S&P 100"],
           selectedIndex: "",
+          showPairExplanation: false, 
           stockA: "",
           stockB: "",
           isSubmitted: false,
@@ -477,6 +501,10 @@
             this.filteredStockIndices = this.stockIndices.filter((index) =>
                 index.toUpperCase().includes(query)
             );
+        },
+
+        toggleReadMore(section) {
+          this[section] = !this[section];
         },
 
         updateMaxStartDate() {
@@ -840,6 +868,23 @@ h1 {
 
 .analyze-button:hover {
   background-color: #0056b3;
+}
+.read-more-toggle {
+  font-size: 14px;
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.read-more-toggle:hover {
+  color: #0056b3;
+}
+
+.explanation {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .visualization {
