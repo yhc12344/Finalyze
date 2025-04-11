@@ -1,9 +1,9 @@
 <template>
     <div class="review-page">
-      <h2>Review Page</h2>
+      <h2>Reviews</h2>
       <p>
-        Welcome to the review section! Here you can browse and write reviews about our stock analysis features.
-        Your feedback helps us improve and deliver better insights.
+        Curious what others think? Check out reviews from fellow users or drop your own thoughts about our stock analysis 
+        features. We're always listening — and always improving!
       </p>
   
       <!-- Average Rating Summary -->

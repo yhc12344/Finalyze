@@ -126,7 +126,7 @@
         try {
           const docRef = doc(db, "reviews", user.uid);
           await setDoc(docRef, review, { merge: true });
-          alert(isEditing.value ? "Review updated!" : "Thanks for your review!");
+          alert(isEditing.value ? "Your review has been successfully updated. Thank you for keeping it current!" : "Review submitted! Your feedback helps shape our future features.");
           router.push("/review");
         } catch (error) {
           console.error("Error submitting review:", error);
