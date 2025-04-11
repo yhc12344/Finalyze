@@ -7,6 +7,8 @@ import SigninRegister from "../views/SigninRegister.vue";
 import MyPage from "../views/MyPage.vue";
 import SignUp from "../views/Signup.vue";  
 import Login from "../views/Login.vue";     
+import ReviewPage from "../views/Review.vue";
+import WriteReview from "../views/WriteReview.vue";
 
 
 const routes = [
@@ -44,6 +46,16 @@ const routes = [
     path: '/mypage',
     name: 'MyPage',
     component: MyPage
+  },
+  {
+    path: '/review',
+    name: 'Review',
+    component: ReviewPage
+  },
+  {
+    path: "/write-review",
+    name: "WriteReview",
+    component: WriteReview
   }
 ];
 

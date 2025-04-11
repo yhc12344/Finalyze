@@ -23,6 +23,11 @@
       <router-link to="/pairanalysis" class="nav-link" active-class="active">
         <button class="nav-button">Stock Pair Analysis</button>
       </router-link>
+
+      <router-link to="/review" class="nav-link" active-class="active">
+        <button class="nav-button">Reviews</button>
+      </router-link>
+
     </div>
 
     <!-- Right side with user controls -->
@@ -92,6 +97,7 @@ export default {
         showDropdown.value = false;
       }
     };
+    
 
     onMounted(() => {
       document.addEventListener('click', handleClickOutside);
