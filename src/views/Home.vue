@@ -12,7 +12,6 @@
         <div class="feature-card">
           <h2>Stock Price Prediction</h2>
           <p>Predict future stock prices using advanced machine learning models and historical data analysis.</p>
-          
           <div class="card-icon">
             <span class="arrow-circle">
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -20,16 +19,13 @@
               </svg>
             </span>
           </div>
-
         </div>
       </router-link>
 
-      
       <router-link to="/clustering" class="card-link">
         <div class="feature-card">
           <h2>Clustering Analysis</h2>
           <p>Group similar stocks together based on various metrics to identify market patterns and relationships.</p>
-          
           <div class="card-icon">
             <span class="arrow-circle">
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -37,16 +33,13 @@
               </svg>
             </span>
           </div>
-
         </div>
       </router-link>
-
 
       <router-link to="/pairanalysis" class="card-link">
         <div class="feature-card">
           <h2>Stock Pair Analysis</h2>
           <p>Analyze pairs of stocks for statistical relationships and potential trading opportunities.</p>
-          
           <div class="card-icon">
             <span class="arrow-circle">
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -54,22 +47,62 @@
               </svg>
             </span>
           </div>
-
         </div>
       </router-link>
-
     </div>
+
+    <!-- Top 3 Reviews Section -->
+    <div class="top-reviews-section" v-if="topReviews.length">
+      <h2>What Users Are Saying</h2>
+      <div class="top-review-cards">
+        <div class="top-review-card" v-for="review in topReviews" :key="review.id">
+          <h3>{{ review.username }}</h3>
+          <div class="stars">
+            <span v-for="n in 5" :key="n" class="star" :class="{ filled: n <= review.rating }">★</span>
+            <span class="score">({{ review.rating }}/5)</span>
+          </div>
+          <p class="text">{{ review.text }}</p>
+        </div>
+      </div>
+      <router-link to="/Review">
+        <button class="see-more-btn" @click="$router.push('/Review')">See More Reviews</button>
+      </router-link>
+    </div>
+
   </div>
 </template>
 
 <script>
+import { ref, onMounted } from 'vue'
+import { collection, getDocs } from 'firebase/firestore'
+import { db } from '@/firebase'
+
 export default {
   name: "MainPage",
-};
+  setup() {
+    const topReviews = ref([])
+
+    const fetchTopReviews = async () => {
+      const snapshot = await getDocs(collection(db, 'reviews'))
+      const allReviews = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      topReviews.value = allReviews.sort((a, b) => b.rating - a.rating).slice(0, 3)
+    }
+
+    onMounted(() => {
+      fetchTopReviews()
+    })
+
+    return {
+      topReviews
+    }
+  }
+}
 </script>
 
-<style scoped> 
-
+<style scoped>
 .main-container {
   padding: 20px;
   font-family: Arial, sans-serif;
@@ -81,9 +114,9 @@ export default {
 .heading {
   display: flex;
   flex-direction: column;
-  align-items: center; 
+  align-items: center;
   padding: 0 1rem;
-  text-align: center;  
+  text-align: center;
   margin-bottom: 50px;
 }
 
@@ -167,4 +200,90 @@ p {
   background-color: #227c72;
 }
 
+.top-reviews-section {
+  margin-top: 60px;
+  text-align: center;
+}
+
+.top-reviews-section h2 {
+  font-size: 1.8rem;
+  color: #299d8f;
+  margin-bottom: 20px;
+}
+
+.top-review-cards {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.top-review-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 300px;
+  min-height: 200px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  text-align: left;
+  transition: transform 0.3s ease;
+}
+
+.top-review-card:hover {
+  transform: translateY(-4px);
+}
+
+.top-review-card h3 {
+  margin-bottom: 10px;
+  color: #1d9c91;
+  font-size: 1.1rem;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.star {
+  color: #ccc;
+  font-size: 1.2rem;
+}
+
+.star.filled {
+  color: #f4b400;
+}
+
+.score {
+  margin-left: 8px;
+  font-size: 0.9rem;
+  color: #777;
+}
+
+.text {
+  font-size: 0.95rem;
+  color: #333;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+}
+
+.see-more-btn {
+  margin-top: 20px;
+  background-color: #299d8f;
+  color: white;
+  padding: 10px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.see-more-btn:hover {
+  background-color: #227c72;
+}
 </style>
