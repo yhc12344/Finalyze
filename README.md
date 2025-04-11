@@ -24,7 +24,7 @@ npm install - To redownload the node_modules
 To run the `fetch_data.js` script, use the following command in your terminal:
 
 ```sh
-node fetch_data.js
+node src/fetch_data.js
 ```
 
 ### Compile and Hot-Reload for Development
