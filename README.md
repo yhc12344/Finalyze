@@ -27,6 +27,14 @@ To run the `fetch_data.js` script, use the following command in your terminal:
 node src/fetch_data.js
 ```
 
+## File Saver
+
+Used to save CSV files
+
+```sh
+npm install file-saver @types/file-saver --save
+```
+
 ### Compile and Hot-Reload for Development
 
 ```sh
