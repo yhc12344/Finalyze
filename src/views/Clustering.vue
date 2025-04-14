@@ -647,10 +647,47 @@
 
 <style scoped>
 
+.clustering-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+p {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    color: #4a5568;
+}
+
+h3 {
+  font-size: 1.4rem;
+  margin: 1.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+}
+
 button {
-    padding: 10px 20px;
-    font-size: 16px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    background-color: #299d8f;
     cursor: pointer;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    margin-top: 0.5rem;
+}
+
+button:hover {
+  background-color: #227c72;
 }
 
 button:disabled {
@@ -679,13 +716,13 @@ button:disabled {
     margin-right: 10px;
 }
 
-
 input[type="date"], select, input[type="text"] {
     width: 100%;
     padding: 10px;
     font-size: 16px;
     border: 1px solid #ccc;
     box-sizing: border-box;
+    border-radius: 4px;
 }
 
 label {
@@ -693,20 +730,17 @@ label {
     display: inline-flex; 
 }
 
-.clustering-container {
-    font-family: Arial, Helvetica, sans-serif;
-    padding: 10px 20px;
-}
-
 .read-more-toggle {
-    font-size: 14px; 
-    color: #007bff; 
-    text-decoration: underline; 
-    cursor: pointer; 
+    color: #3498db;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-left: 0.5rem;
+  font-weight: normal;
+  text-decoration: underline;
 }
 
 .read-more-toggle:hover {
-    color: #0056b3;
+    color: #2980b9;
 }
 
 .cluster-table {
