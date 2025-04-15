@@ -832,31 +832,38 @@ button:disabled {
 }
 
 .flex-container div {
-    width: atuo;
     margin-right: 10px;
 }
 
 input[type="date"], select, input[type="text"] {
     width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid #ccc;
     box-sizing: border-box;
     border-radius: 4px;
+    border: 1px solid #ddd;
+    font-size: 1rem;
+    transition: border 0.3s;
+    padding: 0.75rem;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
 }
 
 label {
     margin-bottom: 5px; 
     display: inline-flex; 
+    font-weight: 600;
 }
 
 .read-more-toggle {
     color: #3498db;
-  cursor: pointer;
-  font-size: 0.9rem;
-  margin-left: 0.5rem;
-  font-weight: normal;
-  text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-left: 0.5rem;
+    font-weight: normal;
+    text-decoration: underline;
 }
 
 .read-more-toggle:hover {

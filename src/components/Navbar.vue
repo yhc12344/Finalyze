@@ -190,7 +190,7 @@ export default {
   gap: 6px;
   padding: 0.5rem 1rem;
   border: none;
-  background-color: transparent;
+  background-color: white;
   font-weight: 500;
   font-size: 1rem;
   border-radius: 10px;
@@ -234,9 +234,8 @@ export default {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  background-color: var(--bg-color);
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow);
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   min-width: 180px;
   overflow: hidden;
   z-index: 100;
@@ -244,6 +243,7 @@ export default {
   flex-direction: column;
   gap: 2px;
   padding: 4px;
+  background: white;
 }
 
 .dropdown-link {
@@ -258,13 +258,13 @@ export default {
   width: 100%;
   padding: 0.625rem 1rem;
   border: none;
-  background: transparent;
+  background: white;
   text-align: left;
-  color: var(--text-light);
+  color: #333;
   font-weight: 500;
   font-size: 0.875rem;
   cursor: pointer;
-  transition: var(--transition);
+  transition: transform 0.2s ease;
   border-radius: 10px;
 }
 

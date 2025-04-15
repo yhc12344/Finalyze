@@ -2,7 +2,7 @@
   <div class="login-container">
     <div class="login-card">
       <div class="login-header">
-        <h1>Welcome back</h1>
+        <h1>Welcome Back</h1>
         <p class="subtitle">Sign in to your account</p>
       </div>
 

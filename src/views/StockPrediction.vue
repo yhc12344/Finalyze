@@ -63,7 +63,6 @@
         </datalist>
       </div>
 
-
       <div class="form-group">
         <label for="startDate">Start Date</label>
         <input
@@ -511,8 +510,30 @@ export default {
         return false;
       }
 
-      if (new Date(this.startDate) > new Date(this.endDate)) {
+      const startDate = new Date(this.startDate);
+      const endDate = new Date(this.endDate);
+      const today = new Date();
+
+      if (startDate > endDate) {
         this.errorMessage = "Start date must be before end date";
+        return false;
+      }
+
+      if (startDate > today) {
+        this.errorMessage = "Start date cannot be in the future";
+        return false;
+      }
+
+      if (endDate > today) {
+        this.errorMessage = "End date cannot be in the future";
+        return false;
+      }
+
+      const timeDifference = endDate.getTime() - startDate.getTime();
+      const dayDifference = timeDifference / (1000 * 3600 * 24);
+
+      if (dayDifference < 30) {
+        this.errorMessage = "Start and end dates must be at least 30 days apart";
         return false;
       }
 
@@ -892,7 +913,7 @@ th {
 }
 
 #prediction-plot, #importance-plot {
-  width: 100%;
+  width: auto;
   height: 400px;
   margin-top: 1rem;
 }

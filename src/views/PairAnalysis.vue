@@ -83,9 +83,7 @@
 
     </div>
 
-    <div class="date-range-container">
-      <label class="date-range-label">Date Range</label>
-      
+    <div class="date-range-container" style="width: 66%;">      
       <div class="date-input-group">
         <div class="form-group">
           <label for="start-date">Start Date</label>
@@ -98,7 +96,7 @@
             class="form-input"
           />
         </div>
-          
+      
         <div class="form-group">
           <label for="end-date">End Date</label>
           <input 
@@ -927,7 +925,7 @@ h1 {
 
 .form-input {
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid #ddd;
   font-size: 1rem;
   transition: border 0.3s;
   padding: 0.75rem;
@@ -935,31 +933,22 @@ h1 {
 
 .form-input:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
 }
 
 .date-range-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 15px;
-}
-
-.date-range-label {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  display: block;
+  width: 60%;
+  margin: 15px 0;
 }
 
 .date-input-group {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .date-input-group .form-group {
-  flex: 1 1 45%;
+  flex: 1;
 }
 
 button {
