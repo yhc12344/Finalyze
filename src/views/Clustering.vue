@@ -558,7 +558,6 @@
                         title: {
                             text: 'Annualized Volatility',
                         },
-                        automargin: true,
                         tickformat: '.2%'
                     },
 
