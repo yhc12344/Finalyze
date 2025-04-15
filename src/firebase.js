@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, collection, getDocs, deleteDoc, addDoc, doc } from "firebase/firestore";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCpWk2x7f9c3o-Rcrv5l4GJuJCC1z15WIc",
@@ -19,10 +19,18 @@ const db = getFirestore(app);
 export { auth, db };
 
 // Save analysis data to Firestore
-export const saveAnalysis = async (userId, analysisData) => {
-  const docRef = await addDoc(collection(db, "users", userId, "analyses"), analysisData);
-  return docRef.id;
-};
+// In your firebase.js or similar service file
+export async function saveAnalysis(userId, analysisData) {
+  try {
+    const docRef = await addDoc(collection(db, 'users', userId, 'analyses'), {
+      ...analysisData,
+    });
+    return docRef.id;
+  } catch (error) {
+    console.error("Error saving analysis:", error);
+    throw error;
+  }
+}
 
 // Get all saved analyses for a user
 export const getSavedAnalyses = async (userId) => {

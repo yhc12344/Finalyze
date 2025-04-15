@@ -25,8 +25,8 @@
         spread trends help users visualize potential entry and exit signals for trading the pair.
       </p>
     </div>
+
     <div class="inline-input-group">
-      <!-- Stock Index Selection -->
       <div class="form-group">
         <label for="stockIndex">Stock Index</label>
         <input
@@ -46,7 +46,6 @@
 
       </div>
 
-      <!-- Stock A Input -->
       <div class="form-group">
         <label for="stockA">Stock A</label>
         <input 
@@ -60,7 +59,6 @@
         />
       </div>
 
-      <!-- Stock B Input -->
       <div class="form-group">
         <label for="stockB">Stock B</label>
         <input 
@@ -115,15 +113,8 @@
       </div>
     </div>
 
-    <div class="form-group button-container">
-      <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
-    </div>
+    <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
 
-    <div class="form-group button-container">
-      <button @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
-    </div>
-    
-      
     <div v-if="isSubmitted" class="visualization">
      
       <div id="plot" style="width: 100%; height: 500px;"></div>
@@ -176,6 +167,8 @@
       </div>
     </div>
 
+    <button v-if="isSubmitted" @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
+
   </div>
     
 </template>
@@ -183,24 +176,8 @@
 <script>
     import axios from 'axios';
     import Plotly from 'plotly.js-dist';
-
     import { saveAnalysis } from '@/firebase';
     import { getAuth } from 'firebase/auth';
-
-    const handleSaveAnalysis = async () => {
-    const user = getAuth().currentUser;
-    if (!user) return alert('Please log in to save analysis');
-
-    const analysisData = {
-    name: `Analysis - ${new Date().toLocaleString()}`, // Default name
-    createdAt: new Date(),                              // Timestamp
-    stock1, stock2, startDate, endDate, correlation, cointegration, hedgeRatio
-    };
-
-    await saveAnalysis(user.uid, analysisData);
-    alert('Analysis saved successfully!');
-    };
-
 
     export default {
       data() {
@@ -796,29 +773,101 @@
           if (absValue >= 0.2) return 'Weak relationship';
           return 'Very weak or no relationship';
         },
+
+        async handleSaveAnalysis() {
+          try {
+            const user = getAuth().currentUser;
+            if (!user) {
+              alert('Please log in to save analysis');
+              return;
+            }
+
+            const plotImage = await this.generatePlotImage('plot');
+            const spreadPlotImage = await this.generatePlotImage('spreadPlot');
+            const zScorePlotImage = await this.generatePlotImage('zScorePlot');
+
+            const analysisName = `${this.stockA.split(" - ")[0]} vs ${this.stockB.split(" - ")[0]} (${this.startDate} to ${this.endDate})`
+
+            const analysisData = {
+              name: analysisName,
+              createdAt: new Date(),
+              type: 'pair_analysis',
+              stockIndex: this.selectedIndex,
+              stockA: this.stockA.split(" - ")[0],
+              stockAName: this.stockA.split(" - ")[1] || '',
+              stockB: this.stockB.split(" - ")[0],
+              stockBName: this.stockB.split(" - ")[1] || '',
+              startDate: this.startDate,
+              endDate: this.endDate,
+              metrics: {
+                correlation: this.metrics.correlation,
+                cointegrationTStat: this.metrics.cointegrationTStat,
+                hedgeRatio: this.metrics.hedgeRatio,
+                spreadMean: this.metrics.spreadMean,
+                spreadStdDev: this.metrics.spreadStdDev,
+                halfLife: this.metrics.halfLife
+              },
+              plotImage,          // Main price plot
+              spreadPlotImage,    // Spread plot
+              zScorePlotImage     // Z-score plot
+            };
+
+            await saveAnalysis(user.uid, analysisData);
+            alert('Analysis saved successfully!');
+          } catch (error) {
+            console.error('Error saving analysis:', error);
+            alert('Failed to save analysis. Please try again.');
+          }
+        },
+
+        async generatePlotImage(elementId) {
+          try {
+            const plotElement = document.getElementById(elementId);
+            if (!plotElement) return null;
+            
+            return await Plotly.toImage(plotElement, {
+              format: 'jpeg',
+              width: 800,
+              height: 500
+            });
+          } catch (error) {
+            console.error(`Error generating plot image for ${elementId}:`, error);
+            return null;
+          }
+        }
       },
     };
 
 </script>
 
 <style scoped>
+
 .pair-analysis {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 100px;
+  padding: 2rem;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+p {
+  color: #4a5568;
+  line-height: 1.6;
 }
 
 h1 {
   text-align: left;
-  margin-bottom: 2rem;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 0.5rem;
 }
 
 .inline-input-group {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
+  margin: 30px 0 15px 0;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-bottom: 2.5rem;
 }
 
 .inline-input-group .form-group {
@@ -837,11 +886,11 @@ h1 {
 }
 
 .form-input {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 4px;
   border: 1px solid #ccc;
   font-size: 1rem;
   transition: border 0.3s;
+  padding: 0.75rem;
 }
 
 .form-input:focus {
@@ -854,6 +903,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  margin-bottom: 15px;
 }
 
 .date-range-label {
@@ -872,45 +922,28 @@ h1 {
   flex: 1 1 45%;
 }
 
-.button-container {
-  display: flex;
-  justify-content: center;
-  margin-top: 1rem;
+button {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    background-color: #299d8f;
+    cursor: pointer;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    margin-top: 1.5rem;
+    margin-right: 0.5rem;
 }
 
-.analyze-button {
-  background-color: #299d8f;
-  color: white;
-  padding: 0.75rem 2rem;
-  font-size: 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background-color 0.3s;
+button:hover {
+  background-color: #227c72;
 }
 
-.analyze-button:hover {
-  background-color: #0056b3;
-}
-
-.save-button {
-  background-color: #299d8f;
-  color: white;
-  padding: 0.75rem 2rem;
-  font-size: 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.save-button:hover {
-  background-color: #0056b3;
-}
 
 .read-more-toggle {
   font-size: 14px;
-  color: #007bff;
+  color: #3498db;
+  font-weight: normal;
   text-decoration: underline;
   cursor: pointer;
   margin-left: 10px;
@@ -926,6 +959,13 @@ h1 {
   line-height: 1.6;
 }
 
+h3 {
+  font-size: 1.4rem;
+  margin: 1.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+}
+
 .visualization {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -935,13 +975,13 @@ h1 {
   margin: 0 auto;
   background-color: white;
   border: 1px solid #ddd;
-  border-radius: 0.5rem;
+  border-radius: 4px;
 }
 
 .metrics-table {
   background-color: #fff;
   border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 2rem;
   border: 1px solid #ddd;
 }

@@ -80,17 +80,16 @@
             <option v-for="index in filteredStockIndices" v-bind:key="index" v-bind:value="index" />
         </datalist>
 
-        <div>
-            <button v-on:click="onSubmit" :disabled="isSubmitting">Generate Plot</button>
-        </div>
+        <button v-on:click="onSubmit" :disabled="isSubmitting">Generate Plot</button>
 
         <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
         
         <div v-if="isLoading" class="loading-indicator">Loading...</div>
+        
 
         <div class="visualization-grid">
             <div v-if="plotData">
-                <p>Clustering Plot</p>
+                <h3>Clustering Plot</h3>
                 <div id="scatter-matrix"></div>
             </div>
 
@@ -116,8 +115,9 @@
                     </tbody>
                 </table>
             </div>
-
         </div>
+
+        <button v-on:click="handleSaveAnalysis" v-if="plotData" class="save-button">Save Analysis</button>
 
     </div>
 
@@ -127,6 +127,8 @@
     import axios from 'axios';
     import * as KMeans from 'ml-kmeans';
     import Plotly from 'plotly.js-dist';
+    import { saveAnalysis } from '@/firebase';
+    import { getAuth } from 'firebase/auth';
 
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -183,12 +185,14 @@
             onSubmit() {
                 if (this.isFormValid()) {
                     if (this.plotData) {
+                        this.plotData = null;
                         Plotly.purge('scatter-matrix');
                         if (this.zoomedData) {
                             Plotly.purge('zoomed-plot');
                             this.zoomedData = null;
                             this.clusterAssignments = null;
                         }
+                        this.clusterAssignments = null;
                     }
                     this.fetchAndPlotData();
                 }
@@ -355,6 +359,7 @@
                     };
                 });
             },
+            
             prepareReturnsVolatilityData(data) {
                 return data.map(stock => [stock.return, stock.volatility]);
             },
@@ -544,13 +549,19 @@
                 const layout = {
                     title: 'Returns vs Volatility Clustering',
                     xaxis: {
-                        title: 'Annualized Return',
+                        title: {
+                            text: 'Annualized Return',
+                        },
                         tickformat: '.2%'
                     },
                     yaxis: {
-                        title: 'Annualized Volatility',
+                        title: {
+                            text: 'Annualized Volatility',
+                        },
+                        automargin: true,
                         tickformat: '.2%'
                     },
+
                     height: 600,
                     width: 800,
                     legend: {
@@ -558,11 +569,10 @@
                             text: 'Clusters'
                         }
                     },
-                    hovermode: 'closest'
+                    hovermode: 'closest',
                 };
 
                 Plotly.newPlot('scatter-matrix', plotData, layout);
-
                 this.setupClickEvent(data, clusters, clusterCount); 
             },
 
@@ -640,17 +650,113 @@
                         });
                     }
                 });
-            }
+            },
+
+            async handleSaveAnalysis() {
+                try {
+                    const user = getAuth().currentUser;
+                    if (!user) {
+                        alert('Please log in to save analysis');
+                        return;
+                    }
+
+                    this.isLoading = true;
+
+                    const plotImage = await this.generatePlotImage('scatter-matrix');
+                    
+                    const analysisName = `${this.stockIndex} ${this.clusteringPlot} Analysis (${this.startDate} to ${this.maxDate})`;
+                    
+                    const analysisData = {
+                        name: analysisName,
+                        createdAt: new Date(),
+                        type: 'stock_clustering',
+                        clusteringType: this.clusteringPlot,
+                        stockIndex: this.stockIndex,
+                        startDate: this.startDate,
+                        endDate: this.maxDate,
+                        clusterCount: Object.keys(this.clusterAssignments).length,
+                        clusterAssignments: this.clusterAssignments,
+                        plotImage,
+                        analysisParams: {
+                            method: this.clusteringPlot,
+                            dateRange: `${this.startDate} to ${this.maxDate}`
+                        }
+                    };
+
+                    await saveAnalysis(user.uid, analysisData);
+                    alert('Analysis saved successfully!');
+                    
+                } catch (error) {
+                    console.error('Error saving analysis:', error);
+                    alert('Failed to save analysis. Please try again.');
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+
+            async generatePlotImage(elementId) {
+                try {
+                    const plotElement = document.getElementById(elementId);
+                    if (!plotElement) return null;
+                    
+                    return await Plotly.toImage(plotElement, {
+                        format: 'jpeg',
+                        width: 800,
+                        height: 600
+                    });
+                } catch (error) {
+                    console.error(`Error generating plot image for ${elementId}:`, error);
+                    return null;
+                }
+            },
         }
     }
 </script>
 
 <style scoped>
 
+.clustering-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+p {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    color: #4a5568;
+}
+
+h3 {
+  font-size: 1.4rem;
+  margin: 1.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+}
+
 button {
-    padding: 10px 20px;
-    font-size: 16px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    background-color: #299d8f;
     cursor: pointer;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    margin-top: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+button:hover {
+  background-color: #227c72;
 }
 
 button:disabled {
@@ -679,13 +785,13 @@ button:disabled {
     margin-right: 10px;
 }
 
-
 input[type="date"], select, input[type="text"] {
     width: 100%;
     padding: 10px;
     font-size: 16px;
     border: 1px solid #ccc;
     box-sizing: border-box;
+    border-radius: 4px;
 }
 
 label {
@@ -693,20 +799,17 @@ label {
     display: inline-flex; 
 }
 
-.clustering-container {
-    font-family: Arial, Helvetica, sans-serif;
-    padding: 10px 20px;
-}
-
 .read-more-toggle {
-    font-size: 14px; 
-    color: #007bff; 
-    text-decoration: underline; 
-    cursor: pointer; 
+    color: #3498db;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-left: 0.5rem;
+  font-weight: normal;
+  text-decoration: underline;
 }
 
 .read-more-toggle:hover {
-    color: #0056b3;
+    color: #2980b9;
 }
 
 .cluster-table {
