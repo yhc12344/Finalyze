@@ -26,7 +26,6 @@
       </p>
     </div>
     <div class="inline-input-group">
-      <!-- Stock Index Selection -->
       <div class="form-group">
         <label for="stockIndex">Stock Index</label>
         <input
@@ -803,22 +802,32 @@
 
 <style scoped>
 .pair-analysis {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 100px;
+  padding: 2rem;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+p {
+  color: #4a5568;
+  line-height: 1.6;
 }
 
 h1 {
   text-align: left;
-  margin-bottom: 2rem;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 0.5rem;
 }
 
 .inline-input-group {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
+  margin: 2rem 0 0 0;
+  padding: 1rem 0;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-bottom: 2.5rem;
 }
 
 .inline-input-group .form-group {
@@ -837,11 +846,11 @@ h1 {
 }
 
 .form-input {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 4px;
   border: 1px solid #ccc;
   font-size: 1rem;
   transition: border 0.3s;
+  padding: 0.75rem;
 }
 
 .form-input:focus {
@@ -881,36 +890,21 @@ h1 {
 .analyze-button {
   background-color: #299d8f;
   color: white;
-  padding: 0.75rem 2rem;
+  padding: 0.75rem;
   font-size: 1rem;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.3s;
 }
 
 .analyze-button:hover {
-  background-color: #0056b3;
+  background-color: #227c72;
 }
-
-.save-button {
-  background-color: #299d8f;
-  color: white;
-  padding: 0.75rem 2rem;
-  font-size: 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.save-button:hover {
-  background-color: #0056b3;
-}
-
 .read-more-toggle {
   font-size: 14px;
-  color: #007bff;
+  color: #3498db;
+  font-weight: normal;
   text-decoration: underline;
   cursor: pointer;
   margin-left: 10px;
@@ -926,6 +920,13 @@ h1 {
   line-height: 1.6;
 }
 
+h3 {
+  font-size: 1.4rem;
+  margin: 1.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+}
+
 .visualization {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -935,13 +936,13 @@ h1 {
   margin: 0 auto;
   background-color: white;
   border: 1px solid #ddd;
-  border-radius: 0.5rem;
+  border-radius: 4px;
 }
 
 .metrics-table {
   background-color: #fff;
   border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 2rem;
   border: 1px solid #ddd;
 }
