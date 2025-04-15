@@ -3,7 +3,7 @@
       <h2>Reviews</h2>
       <p>
         Curious what others think? Check out reviews from fellow users or drop your own thoughts about our stock analysis 
-        features. We're always listening — and always improving!
+        features. <br> We're always listening — and always improving!
       </p>
   
       <!-- Average Rating Summary -->

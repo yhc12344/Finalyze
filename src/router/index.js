@@ -3,7 +3,6 @@ import Home from '../views/Home.vue';
 import Clustering from '../views/Clustering.vue';  
 import StockPrediction from "../views/StockPrediction.vue";
 import PairAnalysis from "../views/PairAnalysis.vue";
-import SigninRegister from "../views/SigninRegister.vue";
 import MyPage from "../views/MyPage.vue";
 import SignUp from "../views/Signup.vue";  
 import Login from "../views/Login.vue";     

@@ -116,58 +116,73 @@
     <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
 
     <div v-if="isSubmitted" class="visualization">
-     
-      <div id="plot" style="width: 100%; height: 500px;"></div>
-      <div id="spreadPlot" style="width: 100%; height: 500px;"></div>
-      <div id="zScorePlot" style="width: 100%; height: 500px;"></div>
+      <!-- First Row -->
+      <div class="visualization-row">
+        <div class="visualization-item">
+          <div id="plot"></div>
+        </div>
+        <div class="visualization-item">
+          <div id="spreadPlot"></div>
+        </div>
+      </div>
       
-      <div class="metrics-table">
-        <h2>Pair Analysis Metrics</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th>Value</th>
-              <th>Interpretation</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Correlation</td>
-              <td>{{ metrics.correlation.toFixed(3) }}</td>
-              <td>{{ getCorrelationInterpretation(metrics.correlation) }}</td>
-            </tr>
-            <tr>
-              <td>Cointegration (ADF t-stat)</td>
-              <td>{{ metrics.cointegrationTStat.toFixed(4) }}</td>
-              <td>{{ metrics.cointegrationTStat < -2.9 ? 'Likely cointegrated' : 'Not cointegrated' }}</td>
-            </tr>
-            <tr>
-              <td>Hedge Ratio (β)</td>
-              <td>{{ metrics.hedgeRatio.toFixed(4) }}</td>
-              <td>Optimal ratio for hedging</td>
-            </tr>
-            <tr>
-              <td>Spread Mean</td>
-              <td>{{ metrics.spreadMean.toFixed(2) }}</td>
-              <td>Average price difference</td>
-            </tr>
-            <tr>
-              <td>Spread Std Dev</td>
-              <td>{{ metrics.spreadStdDev.toFixed(2) }}</td>
-              <td>Volatility of spread</td>
-            </tr>
-            <tr>
-              <td>Half-Life (days)</td>
-              <td>{{ metrics.halfLife.toFixed(1) }}</td>
-              <td>Mean reversion speed</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Second Row -->
+      <div class="visualization-row">
+        <div class="visualization-item">
+          <div id="zScorePlot"></div>
+        </div>
+        <div class="visualization-item">
+          <div class="metrics-table">
+            <h2>Pair Analysis Metrics</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Value</th>
+                  <th>Interpretation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Correlation</td>
+                  <td>{{ metrics.correlation.toFixed(3) }}</td>
+                  <td>{{ getCorrelationInterpretation(metrics.correlation) }}</td>
+                </tr>
+                <tr>
+                  <td>Cointegration (ADF t-stat)</td>
+                  <td>{{ metrics.cointegrationTStat.toFixed(4) }}</td>
+                  <td>{{ metrics.cointegrationTStat < -2.9 ? 'Likely cointegrated' : 'Not cointegrated' }}</td>
+                </tr>
+                <tr>
+                  <td>Hedge Ratio (β)</td>
+                  <td>{{ metrics.hedgeRatio.toFixed(4) }}</td>
+                  <td>Optimal ratio for hedging</td>
+                </tr>
+                <tr>
+                  <td>Spread Mean</td>
+                  <td>{{ metrics.spreadMean.toFixed(2) }}</td>
+                  <td>Average price difference</td>
+                </tr>
+                <tr>
+                  <td>Spread Std Dev</td>
+                  <td>{{ metrics.spreadStdDev.toFixed(2) }}</td>
+                  <td>Volatility of spread</td>
+                </tr>
+                <tr>
+                  <td>Half-Life (days)</td>
+                  <td>{{ metrics.halfLife.toFixed(1) }}</td>
+                  <td>Mean reversion speed</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
-    <button v-if="isSubmitted" @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
+    <div class="button-container">
+      <button v-if="isSubmitted" @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
+    </div>
 
   </div>
     
@@ -587,8 +602,16 @@
                   size: 18
                 }
               },
-              xaxis: { title: 'Date' },
-              yaxis: { title: 'Price (USD)' }
+              xaxis: { 
+                title: {
+                  text: 'Date',
+                } 
+              },
+              yaxis: { 
+                title: {
+                  text: 'Price (USD)',
+                } 
+              },
             });
 
 
@@ -615,14 +638,23 @@
             }], {
               title: {
                 text: 'Price Spread',
-                x: 0.5, // Center title
+                x: 0.5,
                 xanchor: 'center',
                 font: {
                   size: 18
                 }
               },
-              xaxis: { title: 'Date' },
-              yaxis: { title: 'Price Difference (USD)' }
+              xaxis: { 
+                title: {
+                  text: 'Date',
+                } 
+              },
+
+              yaxis: { 
+                title: {
+                  text: 'Price Difference (USD)',
+                } 
+              },
             });
 
 
@@ -661,7 +693,7 @@
             };
 
             const data = [zScoreTrace, upperThreshold, lowerThreshold, meanLine];
-            const title = `Z-Score of Spread (${this.stockA.split(" - ")[1]} vs. ${this.stockB.split(" - ")[1]})`;
+            const title = `Z-Score of Spread (${this.stockA.split(" - ")[0]} vs. ${this.stockB.split(" - ")[0]})`;
 
             const layout = {
               title: {
@@ -672,8 +704,16 @@
                   size: 18
                 }
               },
-              xaxis: { title: 'Date' },
-              yaxis: { title: 'Z-Score' },
+              xaxis: { 
+                title: {
+                  text: 'Date',
+                }
+              },
+              yaxis: { 
+                title: {
+                  text: 'Z-Score',
+                }
+              },
               hovermode: 'closest'
             };
 
@@ -939,7 +979,6 @@ button:hover {
   background-color: #227c72;
 }
 
-
 .read-more-toggle {
   font-size: 14px;
   color: #3498db;
@@ -966,54 +1005,92 @@ h3 {
   align-items: center;
 }
 
-.visualization {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
 }
 
-#plot, #spreadPlot, #zScorePlot  {
-  margin: 0 auto;
-  background-color: white;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+.visualization {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.visualization-row {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.visualization-item {
+  flex: 1 1 0;
+  min-width: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#plot, #spreadPlot, #zScorePlot {
+  width: 100%;
+  height: 400px;
+  max-width: 100%; /* Additional constraint */
+  overflow: hidden; /* Hide any overflow */
 }
 
 .metrics-table {
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 2rem;
-  border: 1px solid #ddd;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow-x: auto; /* Horizontal scroll if needed */
 }
 
 .metrics-table h2 {
-  text-align: center;
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #222;
+  margin-top: 0;
+  color: #2c3e50;
+  font-size: 1.2rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap; /* Prevents title from wrapping */
 }
 
 .metrics-table table {
+  width: 100%;
+  min-width: 500px; /* Minimum width before scrolling */
   border-collapse: collapse;
-  font-size: 0.95rem;
-}
-
-.metrics-table th, .metrics-table td {
-  padding: 0.85rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+  table-layout: fixed; /* Helps control column widths */
 }
 
 .metrics-table th {
-  background-color: #f4f6f8;
+  background-color: #f8f9fa;
+  color: #2c3e50;
+  text-align: left;
+  padding: 12px 15px;
   font-weight: 600;
-  color: #333;
+  border-bottom: 2px solid #e0e0e0;
 }
 
-.metrics-table tr:hover {
-  background-color: #fafafa;
-  transition: background-color 0.2s ease-in-out;
+.metrics-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #4a4a4a;
+  word-break: break-word; /* Allows text to wrap */
+}
+
+.metrics-table tr:last-child td {
+  border-bottom: none;
+}
+
+.metrics-table tr:hover td {
+  background-color: #f5f7fa;
+}
+.save-button {
+  display: block;
+  margin: 40px auto; 
 }
 
 </style>

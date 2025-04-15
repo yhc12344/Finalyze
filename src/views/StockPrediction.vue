@@ -526,17 +526,26 @@ export default {
     },
 
     plotPredictions() {
+      const lastHistoricalPoint = this.predictions.historical[this.predictions.historical.length - 1];
+      
       const historicalData = this.predictions.historical.map(item => ({
         date: new Date(item.date),
         price: item.price,
         type: 'Historical'
       }));
 
-      const predictedData = this.predictions.forecast.map(item => ({
-        date: new Date(item.date),
-        price: item.price,
-        type: 'Predicted'
-      }));
+      const predictedData = [
+        {
+          date: new Date(lastHistoricalPoint.date),
+          price: lastHistoricalPoint.price,
+          type: 'Predicted'
+        },
+        ...this.predictions.forecast.map(item => ({
+            date: new Date(item.date),
+            price: item.price,
+            type: 'Predicted'
+        }))
+      ];
 
       const allData = [...historicalData, ...predictedData].sort((a, b) => a.date - b.date);
 
@@ -557,9 +566,19 @@ export default {
       };
 
       const layout = {
-        title: `${this.ticker} Price Prediction (${this.modelType.replace('_', ' ')})`,
-        xaxis: { title: 'Date' },
-        yaxis: { title: 'Price ($)' },
+        title: {
+          text: `${this.ticker} Price Prediction (${this.modelType.replace('_', ' ')})`
+        },
+        xaxis: { 
+          title: {
+            text: 'Date'
+          } 
+        },
+        yaxis: { 
+          title: {
+            text:'Price ($)' 
+          }
+        },
         hovermode: 'closest',
         showlegend: true
       };
@@ -866,6 +885,10 @@ th {
   padding: 1.5rem;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.prediction-chart h3 {
+  margin: 10px;
 }
 
 #prediction-plot, #importance-plot {

@@ -142,6 +142,9 @@ export default {
   right: 0;
   font-family: 'Inter', sans-serif;
   height: 64px;
+  z-index: 1000; 
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .navbar-left {
@@ -273,22 +276,4 @@ export default {
   font-size: 1.125rem;
 }
 
-@media (max-width: 1024px) {
-  .navbar {
-    padding: 0.75rem 1rem;
-  }
-  
-  .navbar-brand {
-    display: none;
-  }
-  
-  .nav-button span:not(.material-icons-outlined) {
-    display: none;
-  }
-  
-  .nav-button {
-    padding: 0.5rem;
-    justify-content: center;
-  }
-}
 </style>

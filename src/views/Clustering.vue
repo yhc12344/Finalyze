@@ -94,7 +94,7 @@
             </div>
 
             <div v-if="zoomedData">
-                <p>Zoomed-In Plot</p>
+                <h3>Zoomed-In Plot</h3>
                 <div id="zoomed-plot"></div>
             </div>
 
@@ -500,18 +500,55 @@
                 }
 
                 const layout = {
-                    title: 'Seasonal Clusters',
+                    title: {text: 'Seasonal Clusters'},
                     dragmode: 'select',
                     hovermode: 'closest',
-                    height: 600,
-                    width: 600,
+                    height: 680,
+                    width: 800,  // Increased width to accommodate legend
+                    margin: {
+                        l: 100,  
+                        r: 150,   // Increased right margin for legend
+                        b: 100,  
+                        t: 30,  
+                    },
                     legend: {
                         title: {
                             text: 'Clusters'
                         },
-                        orientation: 'h',
-                        y: -0.2
-                    }
+                        x: 1.05,   // Position legend to the right
+                        xanchor: 'left',
+                        y: 0.5,
+                        orientation: 'v'  // Vertical orientation
+                    },
+                    annotations: [
+                        {
+                            x: 0.5,  
+                            y: -0.18,  // Adjusted y position
+                            xref: 'paper',
+                            yref: 'paper',
+                            text: 'Avg % Price Change',
+                            showarrow: false,
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            xanchor: 'center'
+                        },
+                        {
+                            x: -0.18,
+                            y: 0.5,  
+                            xref: 'paper',
+                            yref: 'paper',
+                            text: 'Avg % Price Change',
+                            textangle: -90,  
+                            showarrow: false,
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            yanchor: 'middle'
+                        }
+                    ],
                 };
 
                 Plotly.newPlot('scatter-matrix', plotData, layout);
@@ -547,7 +584,9 @@
                 }
 
                 const layout = {
-                    title: 'Returns vs Volatility Clustering',
+                    title: {
+                        text: 'Returns vs Volatility Clustering'
+                    },
                     xaxis: {
                         title: {
                             text: 'Annualized Return',
@@ -557,12 +596,18 @@
                     yaxis: {
                         title: {
                             text: 'Annualized Volatility',
+                            standoff: 20,
                         },
                         tickformat: '.2%'
                     },
-
-                    height: 600,
-                    width: 800,
+                    margin: {
+                        l: 80, // Adjust left margin if needed
+                        r: 50,
+                        b: 80,
+                        t: 80,
+                    },
+                    height: 680,
+                    width: 780,
                     legend: {
                         title: {
                             text: 'Clusters'
@@ -626,13 +671,15 @@
                             const zoomedPlotElement = document.getElementById('zoomed-plot');
                             if (zoomedPlotElement) {
                                 const zoomedLayout = {
-                                    title: `${xAxis} vs ${yAxis} (Zoomed In)`,
+                                    title: {
+                                        text: `${xAxis} vs ${yAxis} (Zoomed In)`,
+                                    },
                                     xaxis: { 
-                                        title: { text: xAxis },
+                                        title: { text: `Avg % Price change in ${xAxis}` },
                                         tickformat: this.clusteringPlot === "Returns and Volatility" ? '.2%' : ''
                                     },
                                     yaxis: { 
-                                        title: { text: yAxis },
+                                        title: { text: `Avg % Price change in ${yAxis}` },
                                         tickformat: this.clusteringPlot === "Returns and Volatility" ? '.2%' : ''
                                     },
                                     height: 500,
@@ -754,6 +801,11 @@ button {
     margin-right: 0.5rem;
 }
 
+.save-button {
+    margin-top: 3rem;
+    margin-right: 0.5rem;
+}
+
 button:hover {
   background-color: #227c72;
 }
@@ -812,7 +864,6 @@ label {
 }
 
 .cluster-table {
-    margin-top: 20px;
     max-width: 800px;
 }
 
@@ -823,6 +874,7 @@ label {
 
 .cluster-table th, .cluster-table td {
     border: 1px solid #ddd;
+    min-width: 100px;
     padding: 8px;
     text-align: left;
 }
@@ -836,10 +888,24 @@ label {
 }
 
 .visualization-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-    gap: 30px;
-    margin-top: 20px;
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    overflow-x: auto; 
+}
+
+#scatter-matrix {
+    width: 100%;
+    min-width: 900px; 
+    height: 700px;
+    margin-bottom: 1rem;
+}
+
+#zoomed-plot {
+    width: 100%;
+    min-width: 500px; 
+    height: 500px;
+    margin-bottom: 1rem;
 }
 
 </style>

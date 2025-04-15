@@ -34,39 +34,63 @@ const show = ref(false)
 </script>
 
 <style scoped>
+
 .password-input {
-position: relative;
-width: 100%;
+  position: relative;
+  width: 100%;
 }
 
 .input-field {
-width: 100%;
-padding: 10px 40px 10px 10px;
-border: 1px solid #ccc;
-border-radius: 4px;
-font-size: 1rem;
-box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  padding-right: 40px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 0.25rem;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+  color: #333;
+}
+
+.input-field:focus {
+  border-color: #299d8f;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(41, 157, 143, 0.2);
+  background-color: #fff;
 }
 
 .toggle-btn {
-position: absolute;
-top: 50%;
-right: 12px;
-transform: translateY(-50%);
-background: transparent;
-border: none;
-cursor: pointer;
-padding: 0;
-width: 24px;
-height: 24px;
-display: flex;
-align-items: center;
-justify-content: center;
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .toggle-btn img {
-width: 100%;
-height: auto;
+  width: 20px;
+  height: 20px;
+}
+
+label {
+  font-size: 14px;
+  margin-bottom: 0.5rem;
+  display: block;
+  color: #333;
+  font-weight: 500;
+}
+
+.input-field::placeholder {
+  color: #999;
 }
 
 </style>

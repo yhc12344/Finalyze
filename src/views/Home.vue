@@ -201,14 +201,16 @@ p {
 }
 
 .top-reviews-section {
-  margin-top: 60px;
+  margin-top: 100px;
   text-align: center;
+  border-top: 2px solid #eee;
+  padding: 50px 0;
 }
 
 .top-reviews-section h2 {
   font-size: 1.8rem;
   color: #299d8f;
-  margin-bottom: 20px;
+  margin-bottom: 40px;
 }
 
 .top-review-cards {
@@ -281,6 +283,7 @@ p {
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s ease;
+  margin-top: 2rem;
 }
 
 .see-more-btn:hover {
