@@ -118,6 +118,11 @@
     <div class="form-group button-container">
       <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
     </div>
+
+    <div class="form-group button-container">
+      <button @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
+    </div>
+    
       
     <div v-if="isSubmitted" class="visualization">
      
@@ -178,6 +183,24 @@
 <script>
     import axios from 'axios';
     import Plotly from 'plotly.js-dist';
+
+    import { saveAnalysis } from '@/firebase';
+    import { getAuth } from 'firebase/auth';
+
+    const handleSaveAnalysis = async () => {
+    const user = getAuth().currentUser;
+    if (!user) return alert('Please log in to save analysis');
+
+    const analysisData = {
+    name: `Analysis - ${new Date().toLocaleString()}`, // Default name
+    createdAt: new Date(),                              // Timestamp
+    stock1, stock2, startDate, endDate, correlation, cointegration, hedgeRatio
+    };
+
+    await saveAnalysis(user.uid, analysisData);
+    alert('Analysis saved successfully!');
+    };
+
 
     export default {
       data() {
@@ -869,6 +892,22 @@ h1 {
 .analyze-button:hover {
   background-color: #0056b3;
 }
+
+.save-button {
+  background-color: #299d8f;
+  color: white;
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.save-button:hover {
+  background-color: #0056b3;
+}
+
 .read-more-toggle {
   font-size: 14px;
   color: #007bff;

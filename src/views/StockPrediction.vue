@@ -71,6 +71,10 @@
       </button>
     </div>
 
+    <div class="save-button">
+      <button @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
+    </div>
+
     <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
 
     <div v-if="isLoading" class="loading-indicator">
@@ -107,6 +111,7 @@
       <div class="prediction-chart">
         <h3>Price Prediction</h3>
         <div id="prediction-plot"></div>
+        <button @click="exportToCSV" class="exportToCSV">Export Predictions to CSV</button>
       </div>
 
       <div class="feature-importance" v-if="modelType !== 'linear'">
@@ -130,6 +135,37 @@
 import axios from 'axios';
 import * as Plotly from 'plotly.js-dist';
 import { saveAs } from 'file-saver';
+
+import { saveAnalysis } from '@/firebase';
+import { getAuth } from 'firebase/auth';
+
+const handleSaveAnalysis = async () => {
+  const user = getAuth().currentUser;
+  if (!user) return alert('Please log in to save analysis');
+
+  const analysisData = {
+    name: `Analysis - ${new Date().toLocaleString()}`, // Default name
+    createdAt: new Date(),                              // Timestamp
+    stock1, stock2, startDate, endDate, correlation, cointegration, hedgeRatio
+  };
+
+  await saveAnalysis(user.uid, analysisData);
+  alert('Analysis saved successfully!');
+};
+
+const exportToCSV = () => {
+  let csv = 'Date,Stock 1,Stock 2\n';
+  predictions.value.forEach(item => {
+    csv += `${item.date},${item.stock1Price},${item.stock2Price}\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `stock_predictions_${new Date().toISOString()}.csv`;
+  link.click();
+};
+
 
 export default {
   name: "StockPrediction",

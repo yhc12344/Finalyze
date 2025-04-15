@@ -17,3 +17,26 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 export { auth, db };
+
+// Save analysis data to Firestore
+export const saveAnalysis = async (userId, analysisData) => {
+  const docRef = await addDoc(collection(db, "users", userId, "analyses"), analysisData);
+  return docRef.id;
+};
+
+// Get all saved analyses for a user
+export const getSavedAnalyses = async (userId) => {
+  const querySnapshot = await getDocs(collection(db, "users", userId, "analyses"));
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+// Delete a saved analysis
+export const deleteAnalysis = async (userId, analysisId) => {
+  await deleteDoc(doc(db, "users", userId, "analyses", analysisId));
+};
+
+// Rename a saved analysis
+export const renameAnalysis = async (userId, analysisId, newName) => {
+  const docRef = doc(db, "users", userId, "analyses", analysisId);
+  await updateDoc(docRef, { name: newName });
+};
