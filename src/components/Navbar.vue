@@ -74,6 +74,7 @@ import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { auth } from "../firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useNotification } from '@/composables/Notification';
 
 export default {
   name: "Navbar",
@@ -81,6 +82,7 @@ export default {
     const isLoggedIn = ref(false);
     const showDropdown = ref(false);
     const router = useRouter();
+    const notification = useNotification();
 
     const toggleDropdown = () => {
       showDropdown.value = !showDropdown.value;
@@ -89,6 +91,7 @@ export default {
     const handleLogout = async () => {
       await signOut(auth);
       isLoggedIn.value = false;
+      notification.success('You have successfully logged out!', 'Logout');
       router.push("/");
     };
 

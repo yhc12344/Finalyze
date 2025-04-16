@@ -32,7 +32,7 @@
           <input v-model="analysis.name" class="analysis-name" />
           <div class="analysis-actions">
             <button @click="handleRename(analysis.id, analysis.name)" class="btn-rename">Rename</button>
-            <button @click="handleDelete(analysis.id)" class="btn-delete">Delete</button>
+            <button @click="handleDelete(analysis.id, analysis.name)" class="btn-delete">Delete</button>
             <button @click="downloadAnalysis(analysis)" class="btn-download">Download</button>
           </div>
         </div>
@@ -82,7 +82,7 @@
           <input v-model="analysis.name" class="analysis-name" />
           <div class="analysis-actions">
             <button @click="handleRename(analysis.id, analysis.name)" class="btn-rename">Rename</button>
-            <button @click="handleDelete(analysis.id)" class="btn-delete">Delete</button>
+            <button @click="handleDelete(analysis.id, analysis.name)" class="btn-delete">Delete</button>
             <button @click="downloadPairAnalysis(analysis)" class="btn-download">Download</button>
           </div>
         </div>
@@ -145,7 +145,7 @@
           <input v-model="analysis.name" class="analysis-name" />
           <div class="analysis-actions">
             <button @click="handleRename(analysis.id, analysis.name)" class="btn-rename">Rename</button>
-            <button @click="handleDelete(analysis.id)" class="btn-delete">Delete</button>
+            <button @click="handleDelete(analysis.id, analysis.name)" class="btn-delete">Delete</button>
             <button @click="downloadAnalysis(analysis)" class="btn-download">Download</button>
           </div>
         </div>
@@ -218,10 +218,11 @@ import { getAuth } from 'firebase/auth';
 import { ref, onMounted, computed } from 'vue';
 import { onAuthStateChanged } from 'firebase/auth';
 import { saveAs } from 'file-saver';
+import { useNotification } from '@/composables/Notification'; 
 
 const savedAnalyses = ref([]);
 const user = ref(null);
-
+const notification = useNotification();
 const activeTab = ref('predictions');
 
 const savedPredictions = computed(() => 
@@ -245,15 +246,18 @@ const fetchAnalyses = async () => {
   }
 };
 
-const handleDelete = async (id) => {
+const handleDelete = async (id, name) => {
   if (!confirm('Are you sure you want to delete this analysis?')) return;
   await deleteAnalysis(user.value.uid, id);
+  //notification.info('Analysis deleted');
+  notification.info(`"${name}" deleted`);
   await fetchAnalyses();
 };
 
 const handleRename = async (id, newName) => {
   if (!newName.trim()) return;
   await renameAnalysis(user.value.uid, id, newName);
+  notification.info(`Renamed to "${newName}"`, 'Analysis Updated');
   await fetchAnalyses();
 };
 
@@ -283,12 +287,14 @@ const downloadAnalysis = (analysis) => {
   if (analysis.csvData) {
     const csvBlob = new Blob([analysis.csvData], { type: 'text/csv' });
     saveAs(csvBlob, `${analysis.name}.csv`);
+  notification.info('CSV downloaded');
   }
   
   if (analysis.plotImage) {
     fetch(analysis.plotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}.jpg`));
+    notification.info('Plot image downloaded');
   }
 };
 
@@ -297,18 +303,22 @@ const downloadPairAnalysis = (analysis) => {
     fetch(analysis.plotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_price_trend.jpg`));
+    notification.info('Plot image downloaded');
+
   }
   
   if (analysis.spreadPlotImage) {
     fetch(analysis.spreadPlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_spread.jpg`));
+    notification.info('Plot image downloaded');
   }
   
   if (analysis.zScorePlotImage) {
     fetch(analysis.zScorePlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_zscore.jpg`));
+    notification.info('Plot image downloaded');
   }
 };
 

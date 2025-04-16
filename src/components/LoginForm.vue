@@ -105,6 +105,7 @@ import { ref } from "vue";
 import { auth } from "../firebase";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { useRouter } from "vue-router";
+import { useNotification } from '@/composables/Notification';
 import eyeOpen from '@/assets/eye_open.svg';
 import eyeClosed from '@/assets/eye_closed.svg';
 
@@ -120,6 +121,7 @@ export default {
     const isLoggingIn = ref(false);
     const isSendingReset = ref(false);
     const router = useRouter();
+    const notification = useNotification();
 
     const togglePassword = () => {
       showPassword.value = !showPassword.value;
@@ -153,9 +155,11 @@ export default {
 
         if (!user.emailVerified) {
           errorMessage.value = "Please verify your email before logging in.";
+          notification.error("Email not verified", "Please check your inbox for the verification email."); //redundant?  
           return;
         }
         
+        notification.success('You are now logged in!', 'Welcome Back');
         router.push("/mypage");
       } catch (error) {
         console.error("Login error:", error);

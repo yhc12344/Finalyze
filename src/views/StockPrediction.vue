@@ -51,7 +51,7 @@
           id="ticker"
           v-model="ticker"
           :list="stockIndex ? 'tickerList' : null"
-          :placeholder="stockIndex ? 'Type or select a stock' : 'Choose index first'"
+          :placeholder="stockIndex ? 'Type or select a stock' : 'Choose stock index first'"
           :disabled="!stockIndex"
           required
           autocomplete="off"
