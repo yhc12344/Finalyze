@@ -28,18 +28,20 @@ export default {
 </script>
 
 <style scoped>
+
 .split-container {
   display: flex;
-  height: 100vh;
+  height: 90vh;
   width: 100vw;
   font-family: Arial, sans-serif;
+  overflow: hidden;
 }
 
 .left-container {
   flex: 1;
   display: flex;
   flex-direction: column;
-  position: relative; /* Needed for absolute positioning of brand name */
+  position: relative;
 }
 
 .center-content {
@@ -47,7 +49,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-grow: 1; /* Takes up all available space */
+  flex-grow: 1; 
   width: 100%;
 }
 
@@ -63,7 +65,6 @@ export default {
   width: 100%;
   max-width: 600px;
   padding: 20px;
-  margin-bottom: 40px;
 }
 
 .logo {
@@ -82,8 +83,9 @@ export default {
 .brand-name {
   color: #299d8f;
   font-size: 28px;
-  padding-bottom: 4rem;
+  padding-bottom: 1rem;
   text-align: center;
   width: 100%;
 }
+
 </style>

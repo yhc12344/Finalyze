@@ -2,32 +2,63 @@
   <div class="stock-prediction-page">
     <h2>Stock Price Prediction</h2>
 
+    <!--Feature Description-->
     <p>
        Make informed investment decisions using our machine learning-powered price prediction feature.
        By analyzing historical price data, the model forecasts future stock prices and visualizes trends
        with predicted vs. actual price lines. This allows you to spot potential movements and make timely
        trades based on data-driven insights. Simply select a stock, time range and let the model do the rest.
-     </p>
+    </p>
  
-     <h3>
-       How it works
-       <span @click="showPriceExplanation = !showPriceExplanation" class="read-more-toggle">
+    <h3> How it works
+      <span @click="showPriceExplanation = !showPriceExplanation" class="read-more-toggle">
         {{ showPriceExplanation ? 'Read less' : 'Read more' }}
       </span>
-     </h3>
-     <div v-if="showPriceExplanation" class="clustering-description">
-       <p>
-         The prediction system uses historical data and machine learning models — <b>Linear Regression</b>, <b>Random Forest</b>, and <b>XGBoost</b> —
-         to forecast stock prices for up to 30 days. Once a stock index and ticker are selected, the model is trained on historical price data between
-         your chosen dates. The prediction results are then displayed through interactive line graphs comparing actual and forecasted prices.
-         <br><br>
-         For non-linear models like Random Forest and XGBoost, the feature also includes a <b>feature importance plot</b> to show which factors most
-         influence the predictions. Performance metrics such as <b>MSE</b>, <b>RMSE</b>, and <b>R²</b> are provided to help you evaluate model accuracy
-         and reliability.
-       </p>
-     </div>
-     
+    </h3>
     
+    <div v-if="showPriceExplanation" class="clustering-description">
+      <p>
+        The prediction system uses historical data and machine learning models — <b>Linear Regression</b>, <b>Random Forest</b>, and <b>XGBoost</b> —
+        to forecast stock prices for up to 30 days. Once a stock index and ticker are selected, the model is trained on historical price data between
+        your chosen dates. The prediction results are then displayed through interactive line graphs comparing actual and forecasted prices.
+        <br><br>
+        For non-linear models, Random Forest and XGBoost, the feature also includes a <b>feature importance plot</b> to show which factors most
+        influence the predictions. Performance metrics such as <b>MSE</b> (Mean Squared Error), <b>RMSE</b> (Root Mean Squared Error), 
+        and <b>R²</b> (R-squared) are provided to help you evaluate model accuracy
+        and reliability.
+
+        <h3>Understanding Accuracy Metrics</h3>
+        <table class="metrics-table">
+          <tr>
+            <th>Metric</th>
+            <th>What It Means</th>
+            <th>Good Range</th>
+            <th>Example</th>
+          </tr>
+          <tr>
+            <td>MSE</td>
+            <td>Average squared prediction error</td>
+            <td>Lower is better</td>
+            <td>MSE 16 → $4 average error</td>
+          </tr>
+          <tr>
+            <td>RMSE</td>
+            <td>Actual average error amount</td>
+            <td>Lower is better</td>
+            <td>RMSE 5 → ±$5 typical error</td>
+          </tr>
+          <tr>
+            <td>R²</td>
+            <td>Shows how much of the variation in price is explained by the model</td>
+            <td>Closer to 1 is better</td>
+            <td>0.8 = 80% of moves predicted</td>
+          </tr>
+        </table>
+
+      </p>
+     </div>
+    
+    <!--User Input-->
     <div class="prediction-controls">
       <div class="form-group">
         <label for="stockIndex">Stock Index</label>
@@ -107,6 +138,7 @@
       </div>
     </div>
 
+    <!--Submit Input-->
     <button @click="fetchPredictions" :disabled="isLoading">
         {{ isLoading ? 'Predicting...' : 'Predict Stock Price' }}
     </button>
@@ -117,7 +149,13 @@
       <p>Loading predictions...</p>
     </div>
 
+     <!--Prediction Results-->
     <div v-if="predictions" class="prediction-results">
+      <div class="prediction-chart">
+        <h3>Price Prediction</h3>
+        <div id="prediction-plot"></div>
+      </div>
+
       <div class="performance-metrics">
         <h3>Model Performance</h3>
         <table>
@@ -144,21 +182,16 @@
         </table>
       </div>
 
-      <div class="prediction-chart">
-        <h3>Price Prediction</h3>
-        <div id="prediction-plot"></div>
-      </div>
-
       <div class="feature-importance" v-if="modelType !== 'linear'">
         <h3>Feature Importance</h3>
         <div id="importance-plot"></div>
       </div>
     </div>
 
+    <!-- Download Prediction Button, Save Anlysis Button -->
     <div class="download-section" v-if="predictions">
       <button @click="downloadCSV"> Download Predictions (CSV) </button>
       <button @click="exportPlotAsImage"> Download Plot (JPG) </button>
-
       <button @click="handleSaveAnalysis" v-if="predictions" class="save-button">Save Analysis</button>
 
       <p v-if="downloadStatus" :class="downloadStatus.type">
@@ -479,6 +512,7 @@ export default {
       this.errorMessage = "";
       this.predictions = null;
 
+      //fetching historical price data and prediction result
       try {
         const response = await axios.post("http://localhost:3000/api/predict", {
           ticker: this.ticker,
@@ -504,6 +538,7 @@ export default {
       }
     },
 
+    //validate user input
     validateForm() {
       if (!this.stockIndex || !this.ticker || !this.startDate || !this.endDate) {
         this.errorMessage = "Please fill all required fields";
@@ -546,6 +581,7 @@ export default {
       return true;
     },
 
+    //visualzing prediction result
     plotPredictions() {
       const lastHistoricalPoint = this.predictions.historical[this.predictions.historical.length - 1];
       
@@ -624,7 +660,7 @@ export default {
         title: 'Feature Importance',
         xaxis: { title: 'Importance Score' },
         margin: { 
-          l: 180,  // Left margin (adjust based on longest feature name)
+          l: 180,  
           r: 30,
           b: 50,
           t: 50,
@@ -635,6 +671,7 @@ export default {
       Plotly.newPlot('importance-plot', [trace], layout);
     },
 
+    //enable download of results in csv form
     generateCSVContent() {
       const headers = [
         'Date', 'Stock', 'Predicted Price', 
@@ -724,6 +761,7 @@ export default {
       }
     },
 
+    //save analysis result to my page
     async handleSaveAnalysis() {
       const user = getAuth().currentUser;
       if (!user) {
@@ -756,12 +794,12 @@ export default {
             start: this.predictions.forecast[0].date,
             end: this.predictions.forecast.slice(-1)[0].date
           },
-          csvData: csvContent,  // Save CSV as string
-          plotImage: plotImage  // Save image as data URL
+          csvData: csvContent,  
+          plotImage: plotImage 
         };
 
         await saveAnalysis(user.uid, analysisData);
-        this.errorMessage = ''; // Clear any previous errors
+        this.errorMessage = ''; 
         alert('Analysis saved successfully!');
       } catch (error) {
         console.error('Error saving analysis:', error);
@@ -796,6 +834,7 @@ h3 {
 }
 
 p {
+  font-size: 1rem;
   line-height: 1.6;
   margin-bottom: 1rem;
   color: #4a5568;
@@ -812,6 +851,24 @@ p {
 
 .read-more-toggle:hover {
   color: #2980b9;
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0 70px 0;
+  color: #4a5568;
+  font: 1rem;
+}
+
+.metrics-table th, .metrics-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.metrics-table tr:hover {
+  background-color: #f5f5f5;
 }
 
 .prediction-controls {

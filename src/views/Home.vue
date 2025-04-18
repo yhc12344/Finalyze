@@ -22,6 +22,7 @@
         </div>
       </router-link>
 
+       <!-- Clustering Card -->
       <router-link to="/clustering" class="card-link">
         <div class="feature-card">
           <h2>Clustering Analysis</h2>
@@ -36,6 +37,7 @@
         </div>
       </router-link>
 
+       <!-- Pair Analysis Card -->
       <router-link to="/pairanalysis" class="card-link">
         <div class="feature-card">
           <h2>Stock Pair Analysis</h2>
@@ -82,6 +84,7 @@ export default {
   setup() {
     const topReviews = ref([])
 
+    //display user reviews
     const fetchTopReviews = async () => {
       const snapshot = await getDocs(collection(db, 'reviews'))
       const allReviews = snapshot.docs.map(doc => ({
@@ -269,7 +272,6 @@ p {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
 }
 
@@ -289,4 +291,5 @@ p {
 .see-more-btn:hover {
   background-color: #227c72;
 }
+
 </style>

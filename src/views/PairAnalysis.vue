@@ -1,7 +1,8 @@
 <template>
   <div class="pair-analysis">
     <h1>Stock Pair Analysis</h1>
-      
+    
+    <!--Feature Description-->
     <p>
       Identify strategic trading opportunities with our Stock Pair Analysis tool. This feature compares two stocks
       over a selected time range to assess their statistical relationship. By analyzing correlation, cointegration,
@@ -18,14 +19,49 @@
     </h3>
 
     <div v-if="showPairExplanation" class="explanation">
-      <p>
-        The system calculates key metrics such as <b>correlation</b>, <b>cointegration (ADF t-statistic)</b>, and <b>hedge ratio</b>
-        to measure the strength and nature of the relationship between two stocks. It also computes the <b>spread</b> between the pair,
-        then analyzes its <b>mean, standard deviation, and half-life</b> to assess how fast it reverts to the mean. Z-score plots and
-        spread trends help users visualize potential entry and exit signals for trading the pair.
-      </p>
+      <div class="plot-explanation">
+        <h4>The Three Key Plots:</h4>
+        <div class="plot-card">
+          <h5>1. Price Trend Plot </h5>
+          <p>Shows the historical price movements of two stocks over time.</p>
+        </div>
+
+        <div class="plot-card">
+          <h5>2. Price Spread Plot </h5>
+          <p>Shows the price difference (spread) between the two stocks over time.</p>
+        </div>
+
+        <div class="plot-card">
+          <h5>3. Z-Score Plot </h5>
+          <p>Shows the spread’s deviation from its mean, measured in standard deviations (Z-score).</p>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <h4>Key Metrics Explained:</h4>
+        <div class="metric">
+          <h5>Correlation <span class="pill">0.0 to 1.0</span></h5>
+          <p>Measures how closely two stocks move together. High correlation suggests similar market reactions.</p>
+        </div>
+        
+        <div class="metric">
+          <h5>Cointegration <span class="pill">ADF t-statistic</span></h5>
+          <p>Whether two stocks’ price spread reverts to a long-term mean. More negative means stronger mean reversion.</p>
+        </div>
+        
+        <div class="metric">
+          <h5>Hedge Ratio (β) <span class="pill">Dynamic</span></h5>
+          <p>How many shares of Stock B to hedge 1 share of Stock A. (e.g. β=1.2 means short 1.2x B per A)</p>
+        </div>
+        
+        <div class="metric">
+          <h5>Half-Life <span class="pill">Days</span></h5>
+          <p>How quickly an abnormal gap between stocks tends to close. A half-life of 20 days means 50% of the gap closes in 20 days.</p>
+        </div>
+      </div>
     </div>
 
+    <!--User Input-->
     <div class="inline-input-group">
       <div class="form-group">
         <label for="stockIndex">Stock Index</label>
@@ -113,6 +149,7 @@
 
     <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
 
+    <!-- Analysis outcome -->
     <div v-if="isSubmitted" class="visualization">
       <!-- First Row -->
       <div class="visualization-row">
@@ -178,10 +215,11 @@
       </div>
     </div>
 
-    <div class="button-container">
-      <button v-if="isSubmitted" @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
-    </div>
+  </div>
 
+  <div class="button-container">
+      <button v-if="isSubmitted" @click="exportPlotAsImage" class="save-button">Download Plots</button>
+      <button v-if="isSubmitted" @click="handleSaveAnalysis" class="save-button">Save Analysis</button>
   </div>
     
 </template>
@@ -509,6 +547,7 @@
       },
 
       methods: {
+        //filter stock option according to user input
         filterStockIndices() {
             const query = this.stockIndex.toUpperCase();
             this.filteredStockIndices = this.stockIndices.filter((index) =>
@@ -516,14 +555,17 @@
             );
         },
 
+        //expand explanation
         toggleReadMore(section) {
           this[section] = !this[section];
         },
 
+        //sets maximum start date as one day before end date
         updateMaxStartDate() {
           this.maxStartDate = this.computedMaxStartDate;
         },
 
+        //validate user input
         validateStockPair() {
           if (stockA == stockB) {
             alert("Invalid stock pair entry. Stock A and Stock B can't be the same");
@@ -544,6 +586,7 @@
           return true;
         },
 
+        //fetch and generate three plots
         async fetchStockData() {
           if (!this.validateStockPair() || !this.validateDates()) return;
 
@@ -574,6 +617,7 @@
             const stockAPrices = responseA.data.map(stock => stock.adjClose);
             const stockBPrices = responseB.data.map(stock => stock.adjClose);
 
+             //Price Series Plot
             const traceA = {
               x: dates,
               y: stockAPrices,
@@ -590,7 +634,6 @@
               line: { color: '#EA4335' }
             };
 
-            //Price Series Plot
             Plotly.newPlot('plot', [traceA, traceB], {
               title: {
                 text: 'Stock Price Trend',
@@ -612,11 +655,9 @@
               },
             });
 
-
             this.metrics.correlation = this.calculateCorrelation(stockAPrices, stockBPrices);
             this.metrics.hedgeRatio = this.calculateHedgeRatio(stockAPrices, stockBPrices);
             this.metrics.cointegrationTStat = this.calculateCointegration(stockAPrices, stockBPrices);
-
 
             const spread = stockAPrices.map((a, i) => a - this.metrics.hedgeRatio * stockBPrices[i]);
             this.metrics.spreadMean = spread.reduce((sum, val) => sum + val, 0) / spread.length;
@@ -624,7 +665,6 @@
               spread.reduce((sum, val) => sum + Math.pow(val - this.metrics.spreadMean, 2), 0) / spread.length
             );
             this.metrics.halfLife = this.calculateHalfLife(spread);
-            
 
             //Spread Plot
             Plotly.newPlot('spreadPlot', [{
@@ -655,9 +695,8 @@
               },
             });
 
-
+            //zscore plot
             const zScores = spread.map((val) => (val - this.metrics.spreadMean) / this.metrics.spreadStdDev);
-
             const zScoreTrace = {
               x: dates,                  
               y: zScores,              
@@ -722,6 +761,7 @@
           }
         },
 
+        //calculate key metrics
         calculateCorrelation(stockAPrices, stockBPrices) {
           const n = stockAPrices.length;
           let sumA = 0, sumB = 0, sumAB = 0, sumA2 = 0, sumB2 = 0;
@@ -812,6 +852,7 @@
           return 'Very weak or no relationship';
         },
 
+        //save analysis to my page
         async handleSaveAnalysis() {
           try {
             const user = getAuth().currentUser;
@@ -845,9 +886,9 @@
                 spreadStdDev: this.metrics.spreadStdDev,
                 halfLife: this.metrics.halfLife
               },
-              plotImage,          // Main price plot
-              spreadPlotImage,    // Spread plot
-              zScorePlotImage     // Z-score plot
+              plotImage,
+              spreadPlotImage,
+              zScorePlotImage
             };
 
             await saveAnalysis(user.uid, analysisData);
@@ -872,8 +913,48 @@
             console.error(`Error generating plot image for ${elementId}:`, error);
             return null;
           }
-        }
+        },
+
+        //download plot
+        async exportPlotAsImage() {
+          try {
+            const plotPromises = [
+              this.generatePlotImage('plot'),
+              this.generatePlotImage('spreadPlot'),
+              this.generatePlotImage('zScorePlot')
+            ];
+            
+            const [pricePlot, spreadPlot, zScorePlot] = await Promise.all(plotPromises);
+            
+            this.downloadImage(pricePlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_price_plot.jpg`);
+            this.downloadImage(spreadPlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_spread_plot.jpg`);
+            this.downloadImage(zScorePlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_zscore_plot.jpg`);
+            
+            this.$notify({
+              title: 'Success',
+              message: 'All plots downloaded successfully',
+              type: 'success'
+            });
+          } catch (error) {
+            console.error('Error exporting plots:', error);
+            this.$notify({
+              title: 'Error',
+              message: 'Failed to export plots',
+              type: 'error'
+            });
+          }
+        },
+
+        downloadImage(imageData, filename) {
+          const link = document.createElement('a');
+          link.href = imageData;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        },
       },
+
     };
 
 </script>
@@ -898,6 +979,74 @@ h1 {
   margin-bottom: 1.5rem;
   border-bottom: 2px solid #eee;
   padding-bottom: 0.5rem;
+}
+
+.read-more-toggle {
+  font-size: 14px;
+  color: #3498db;
+  font-weight: normal;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.read-more-toggle:hover {
+  color: #0056b3;
+}
+
+.explanation {
+  border-radius: 8px;
+  padding: 0 1.5rem 0.5rem 1.5rem;
+  margin-bottom: 2.75rem;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.plot-card, .metric {
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  background: white;
+}
+
+.metrics-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.pill {
+  font-size: 0.75rem;
+  background-color: #e2e8f0;
+  color: #475569;
+  padding: 0.25rem 0.75rem;
+  border-radius: 2rem;
+  margin-left: 0.5rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+
+.explanation h3 {
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.explanation h4 {
+  font-size: 1.1rem;
+  margin: 2rem 0 1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+
+.explanation h5 {
+  font-size: 1rem;
+  margin: 10px 0;
+}
+
+.explanation p {
+  line-height: 1.6;
+  margin-bottom: 0;
 }
 
 .inline-input-group {
@@ -968,28 +1117,16 @@ button:hover {
   background-color: #227c72;
 }
 
-.read-more-toggle {
-  font-size: 14px;
-  color: #3498db;
-  font-weight: normal;
-  text-decoration: underline;
-  cursor: pointer;
-  margin-left: 10px;
-}
-
-.read-more-toggle:hover {
-  color: #0056b3;
-}
-
-.explanation {
-  margin-top: 10px;
-  font-size: 16px;
-  line-height: 1.6;
+.button-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+  justify-content: center;
 }
 
 h3 {
   font-size: 1.4rem;
-  margin: 1.5rem 0 1rem;
+  margin: 1.5rem 0 0rem;
   display: flex;
   align-items: center;
 }
@@ -1002,13 +1139,13 @@ h2 {
 .visualization {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 30px;
   margin-top: 20px;
 }
 
 .visualization-row {
   display: flex;
-  gap: 20px;
+  gap: 30px;
   width: 100%;
 }
 
@@ -1026,15 +1163,15 @@ h2 {
 #plot, #spreadPlot, #zScorePlot {
   width: 100%;
   height: 400px;
-  max-width: 100%; /* Additional constraint */
-  overflow: hidden; /* Hide any overflow */
+  max-width: 100%; 
+  overflow: hidden;
 }
 
 .metrics-table {
   width: 100%;
   height: 100%;
   max-width: 100%;
-  overflow-x: auto; /* Horizontal scroll if needed */
+  overflow-x: auto;
 }
 
 .metrics-table h2 {
@@ -1043,15 +1180,15 @@ h2 {
   font-size: 1.2rem;
   padding-bottom: 10px;
   border-bottom: 1px solid #eee;
-  white-space: nowrap; /* Prevents title from wrapping */
+  white-space: nowrap; 
 }
 
 .metrics-table table {
   width: 100%;
-  min-width: 500px; /* Minimum width before scrolling */
+  min-width: 500px;
   border-collapse: collapse;
   font-size: 0.9rem;
-  table-layout: fixed; /* Helps control column widths */
+  table-layout: fixed; 
 }
 
 .metrics-table th {
@@ -1067,7 +1204,7 @@ h2 {
   padding: 12px 15px;
   border-bottom: 1px solid #e0e0e0;
   color: #4a4a4a;
-  word-break: break-word; /* Allows text to wrap */
+  word-break: break-word;
 }
 
 .metrics-table tr:last-child td {
@@ -1076,10 +1213,6 @@ h2 {
 
 .metrics-table tr:hover td {
   background-color: #f5f7fa;
-}
-.save-button {
-  display: block;
-  margin: 40px auto; 
 }
 
 </style>

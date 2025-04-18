@@ -28,9 +28,11 @@ export default {
 </script>
 
 <style scoped>
+
 .split-container {
   display: flex;
-  height: 100vh;
+  overflow-Y: hidden;
+  height: 90vh;
   width: 100vw;
   font-family: Arial, sans-serif;
 }
@@ -63,7 +65,6 @@ export default {
   width: 100%;
   max-width: 600px;
   padding: 20px;
-  margin-bottom: 70px;
 }
 
 .logo {
@@ -82,8 +83,9 @@ export default {
 .brand-name {
   color: #299d8f;
   font-size: 28px;
-  padding-bottom: 4rem;
+  padding-bottom: 1rem;
   text-align: center;
   width: 100%;
 }
+
 </style>

@@ -29,6 +29,8 @@ export default {
 
 .main-content {
   flex: 1;
-  padding-top: 70px; /* Navbar height */
+  padding-top: 70px;
 }
+
+
 </style>

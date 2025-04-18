@@ -201,15 +201,29 @@ export default {
 }
 
 .nav-button:hover {
-  background-color: #a9d8d9;
+  background-color: #c9e7e7;
 }
 
 .nav-button .material-icons-outlined {
   font-size: 1.25rem;
 }
 
-.active .nav-button {
-  background-color: #a9d8d9;
+.nav-link {
+  position: relative; 
+  text-decoration: none;
+  color: inherit;
+}
+
+.active .nav-button::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%; /* Width of the underline */
+  height: 3px;
+  background-color: #299d8f; /* Your brand green color */
+  border-radius: 2px;
 }
 
 .auth-button {
@@ -272,7 +286,7 @@ export default {
 }
 
 .dropdown-item:hover {
-  background-color: #a9d8d9;
+  background-color: #c9e7e7;
 }
 
 .dropdown-item .material-icons-outlined {
