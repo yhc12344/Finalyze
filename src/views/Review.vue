@@ -32,11 +32,13 @@
           <div class="rating">
             <span v-for="n in 5" :key="n" class="star" :class="{ filled: n <= review.rating }">★</span>
             <span class="score">({{ review.rating }}/5)</span>
+            
+            <span class="report-inline" @click="reportReview(review.id)" title="Report review">⚑</span>
           </div>
   
           <p class="review-text">{{ review.text }}</p>
           <p class="timestamp">{{ formatDate(review.createdAt) }}</p>
-  
+
           <div class="review-actions" v-if="review.id === currentUserId">
             <button class="edit-btn" @click="editReview(review.id)">Edit</button>
             <button class="delete-btn" @click="deleteReview(review.id)">Delete</button>
@@ -53,7 +55,7 @@
   import { useRouter } from 'vue-router'
   import { getAuth } from 'firebase/auth'
   import { db } from '@/firebase'
-  import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore'
+  import { collection, getDocs, deleteDoc, doc, addDoc, serverTimestamp} from 'firebase/firestore'
   
   export default {
     name: 'ReviewPage',
@@ -125,6 +127,28 @@
         return date.toLocaleString()
       }
   
+      const reportReview = async (reviewId) => {
+        const auth = getAuth();
+        const user = auth.currentUser;
+
+        if (!user) {
+          alert("Please log in to report a review.");
+          return;
+        }
+
+        try {
+          await addDoc(collection(db, "reports"), {
+            reviewId,
+            reportedBy: user.uid,
+            reportedAt: serverTimestamp()
+          });
+          alert("Review reported. Thank you for your feedback!");
+        } catch (error) {
+          console.error("Error reporting review:", error);
+          alert("An error occurred while reporting. Please try again.");
+        }
+      }
+
       onMounted(() => {
         const auth = getAuth()
         const user = auth.currentUser
@@ -142,7 +166,8 @@
         deleteReview,
         editReview,
         averageRating,
-        reviewCount
+        reviewCount,
+        reportReview
       }
     }
   }
@@ -341,6 +366,30 @@
   .no-reviews {
     color: #666;
     margin-top: 30px;
+  }
+
+  .report-icon {
+    font-size: 1.1rem;
+    color: #888;
+    cursor: pointer;
+    float: right;
+    transition: color 0.2s ease;
+  }
+  
+  .report-icon:hover {
+    color: #e74c3c;
+  }
+  .report-inline {
+    font-size: 1rem;
+    margin-left: 8px;
+    color: #999; /* default gray */
+    cursor: pointer;
+    transition: color 0.2s ease;
+    vertical-align: middle;
+  }
+
+  .report-inline:hover {
+    color: #e74c3c; /* red on hover */
   }
   </style>
   
