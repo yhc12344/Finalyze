@@ -229,6 +229,7 @@
     import Plotly from 'plotly.js-dist';
     import { saveAnalysis } from '@/firebase';
     import { getAuth } from 'firebase/auth';
+    import { useNotification } from '@/composables/Notification';
 
     export default {
       data() {
@@ -247,6 +248,7 @@
           stockA: "",
           stockB: "",
           isSubmitted: false,
+          notification: useNotification(),
           
           oexSymbols: {
             AAPL: "Apple Inc.",
@@ -501,6 +503,10 @@
         };
       },
 
+      // created() {
+      //   this.notification = useNotification();
+      // },
+      
       computed: {
         currentSymbols() {
           // Return the appropriate symbol list based on selected index
@@ -857,7 +863,7 @@
           try {
             const user = getAuth().currentUser;
             if (!user) {
-              alert('Please log in to save analysis');
+              this.notification.error('Please login to save analysis');
               return;
             }
 
@@ -892,10 +898,10 @@
             };
 
             await saveAnalysis(user.uid, analysisData);
-            alert('Analysis saved successfully!');
+            this.notification.info('Pair analysis saved successfully!');
           } catch (error) {
             console.error('Error saving analysis:', error);
-            alert('Failed to save analysis. Please try again.');
+            this.notification.error('Failed to save analysis. Please try again.');
           }
         },
 
@@ -910,7 +916,7 @@
               height: 500
             });
           } catch (error) {
-            console.error(`Error generating plot image for ${elementId}:`, error);
+            this.notification.error(`Error generating plot image for ${elementId}:`, error);
             return null;
           }
         },
@@ -930,18 +936,10 @@
             this.downloadImage(spreadPlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_spread_plot.jpg`);
             this.downloadImage(zScorePlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_zscore_plot.jpg`);
             
-            this.$notify({
-              title: 'Success',
-              message: 'All plots downloaded successfully',
-              type: 'success'
-            });
+            this.notification.info('All plots downloaded successfully.');
           } catch (error) {
             console.error('Error exporting plots:', error);
-            this.$notify({
-              title: 'Error',
-              message: 'Failed to export plots',
-              type: 'error'
-            });
+            this.notification.error('Failed to export plots.');
           }
         },
 

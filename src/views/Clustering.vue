@@ -136,6 +136,7 @@
     import Plotly from 'plotly.js-dist';
     import { saveAnalysis } from '@/firebase';
     import { getAuth } from 'firebase/auth';
+    import { useNotification } from '@/composables/Notification'; 
 
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -160,7 +161,11 @@
                 clusterAssignments: null,
             }
         },
-
+        
+        created() {
+            this.notification = useNotification();
+        },
+        
         computed: {
             // sorts the clusters by their assigned number upon displaying them in the table
             sortedClusterAssignments() {
@@ -719,16 +724,13 @@
                 try {
                     const user = getAuth().currentUser;
                     if (!user) {
-                        alert('Please log in to save analysis');
+                        this.notification.error('Please login to save analysis');
                         return;
                     }
 
                     this.isLoading = true;
-
                     const plotImage = await this.generatePlotImage('scatter-matrix');
-                    
                     const analysisName = `${this.stockIndex} ${this.clusteringPlot} Analysis (${this.startDate} to ${this.maxDate})`;
-                    
                     const analysisData = {
                         name: analysisName,
                         createdAt: new Date(),
@@ -747,11 +749,11 @@
                     };
 
                     await saveAnalysis(user.uid, analysisData);
-                    alert('Analysis saved successfully!');
+                    this.notification.info(`Analysis Saved Sucessfully`);
                     
                 } catch (error) {
                     console.error('Error saving analysis:', error);
-                    alert('Failed to save analysis. Please try again.');
+                    this.notification.error(`Failed to save analysis: ${error.message}`);;
                 } finally {
                     this.isLoading = false;
                 }
@@ -782,7 +784,7 @@
                     }
 
                     const imageData = await Plotly.toImage(plotElement, {
-                        format: 'jpg', 
+                        format: 'jpeg', 
                         width: 1200, 
                         height: 800,
                         scale: 2 
@@ -792,17 +794,11 @@
                     const filename = `${this.stockIndex}_${this.clusteringPlot}_Clustering_${new Date().toISOString().slice(0,10)}.png`;
                     saveAs(blob, filename);
                     
-                    this.downloadStatus = { 
-                        type: 'success', 
-                        message: 'Plot downloaded successfully!' 
-                    };
+                    this.notification.info('Plot downloaded successfully!');
                     
                 } catch (error) {
                     console.error("Export failed:", error);
-                    this.downloadStatus = { 
-                        type: 'error', 
-                        message: error.message || 'Failed to export plot' 
-                    };
+                    this.notification.error(`Failed to export plot: ${error.message}`);
                 } finally {
                     setTimeout(() => { this.downloadStatus = null; }, 3000);
                 }

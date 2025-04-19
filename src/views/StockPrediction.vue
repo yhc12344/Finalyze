@@ -194,9 +194,6 @@
       <button @click="exportPlotAsImage"> Download Plot (JPG) </button>
       <button @click="handleSaveAnalysis" v-if="predictions" class="save-button">Save Analysis</button>
 
-      <p v-if="downloadStatus" :class="downloadStatus.type">
-        {{ downloadStatus.message }}
-      </p>
     </div>
 
   </div>
@@ -208,6 +205,7 @@ import * as Plotly from 'plotly.js-dist';
 import { saveAs } from 'file-saver';
 import { saveAnalysis } from '@/firebase';
 import { getAuth } from 'firebase/auth';
+import { useNotification } from '@/composables/Notification'; 
 
 export default {
   name: "StockPrediction",
@@ -471,7 +469,11 @@ export default {
        }
      };
    },
- 
+  
+  created() {
+    this.notification = useNotification();
+  },
+  
    computed: {
     availableStocks() {
       if (!this.stockIndex || !this.stocksByIndex[this.stockIndex]) return [];
@@ -705,20 +707,14 @@ export default {
         const filename = `${this.ticker}_predictions_${this.modelType}_${new Date().toISOString().split('T')[0]}.csv`;
         saveAs(blob, filename);
         
-        this.downloadStatus = { 
-          type: 'success', 
-          message: 'Download Successful!' 
-        };
+        this.notification.info('CSV downloaded successfully!');
 
         setTimeout(() => {
           this.downloadStatus = null;
         }, 3000);
       } catch (error) {
         console.error("Download error:", error);
-        this.downloadStatus = { 
-          type: 'error', 
-          message: 'Failed to download predictions. Please try again.' 
-        };
+        this.notification.error('Failed to export CSV. Please try again.');
       }
     },
 
@@ -744,20 +740,14 @@ export default {
         const filename = `${this.ticker}_prediction_plot_${new Date().toISOString().split('T')[0]}.jpg`;
         saveAs(blob, filename);
         
-        this.downloadStatus = { 
-          type: 'success', 
-          message: 'Plot image downloaded successfully!' 
-        };
+        this.notification.info('Plot image downloaded successfully!');
         
         setTimeout(() => {
           this.downloadStatus = null;
         }, 3000);
       } catch (error) {
         console.error("Image export error:", error);
-        this.downloadStatus = { 
-          type: 'error', 
-          message: 'Failed to export plot image. Please try again.' 
-        };
+        this.notification.error('Failed to export plot image. Please try again.');
       }
     },
 
@@ -765,12 +755,12 @@ export default {
     async handleSaveAnalysis() {
       const user = getAuth().currentUser;
       if (!user) {
-        this.errorMessage = 'Please log in to save analysis';
+        this.notification.error('Please login to save analysis');
         return;
       }
 
       if (!this.predictions) {
-        this.errorMessage = 'No prediction data to save';
+        this.notification.error('No prediction data to save');
         return;
       }
 
@@ -800,10 +790,10 @@ export default {
 
         await saveAnalysis(user.uid, analysisData);
         this.errorMessage = ''; 
-        alert('Analysis saved successfully!');
+        this.notification.info(`Analysis Saved Sucessfully`);
       } catch (error) {
         console.error('Error saving analysis:', error);
-        this.errorMessage = 'Failed to save analysis: ' + error.message;
+        this.notification.error(`Failed to save analysis: ${error.message}`);
       }
     }
   }

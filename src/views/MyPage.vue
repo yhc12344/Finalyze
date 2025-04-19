@@ -324,7 +324,7 @@ const downloadAnalysis = (analysis) => {
     fetch(analysis.plotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}.jpg`));
-    notification.info('Plot image downloaded');
+    notification.info('Image downloaded');
   }
 };
 
@@ -340,14 +340,14 @@ const downloadPairAnalysis = (analysis) => {
     fetch(analysis.spreadPlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_spread.jpg`));
-    notification.info('Plot image downloaded');
+    notification.info('Spread Plot downloaded');
   }
   
   if (analysis.zScorePlotImage) {
     fetch(analysis.zScorePlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_zscore.jpg`));
-    notification.info('Plot image downloaded');
+    notification.info('Z Score Plot downloaded');
   }
 };
 
