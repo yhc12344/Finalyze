@@ -769,7 +769,7 @@ export default {
         const plotImage = await this.generatePlotImage();
         
         const analysisData = {
-          name: `${this.ticker} Prediction - ${new Date().toLocaleString()}`,
+          name: `${this.ticker} Prediction (Based on ${this.startDate} to ${this.endDate})`,
           createdAt: new Date(),
           type: 'stock_prediction',
           stockIndex: this.stockIndex,
