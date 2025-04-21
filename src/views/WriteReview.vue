@@ -153,6 +153,7 @@
   
   <style scoped>
   .write-review-page {
+    font-family: Arial, Helvetica, sans-serif;
     padding: 40px 20px;
     max-width: 700px;
     margin: 0 auto;
@@ -173,9 +174,9 @@
   
   .form-container {
     background: #f9f9f9;
-    padding: 30px;
-    border-radius: 16px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    padding: 50px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   }
   
   .review-form {
@@ -185,11 +186,16 @@
     text-align: left;
   }
   
+  .form-group {
+  width: 100%; /* Ensure form group takes full width */
+}
+
   .form-group label {
     display: block;
     font-weight: 600;
     margin-bottom: 8px;
     color: #333;
+    font-family: Arial, Helvetica, sans-serif;
   }
   
   input,
@@ -200,6 +206,7 @@
     border-radius: 8px;
     border: 1px solid #ccc;
     transition: border 0.2s ease;
+    box-sizing: border-box;
   }
   
   input:focus,
@@ -210,6 +217,14 @@
   
   textarea {
     resize: vertical;
+  }
+
+  #username {
+    color: #666;
+  }
+
+  #reviewText {
+    font-family: Arial, Helvetica, sans-serif;
   }
   
   /* Star Rating */
@@ -225,7 +240,11 @@
     color: #ccc;
     transition: color 0.3s ease;
   }
-  
+
+  .star:hover {
+    transform: scale(1.2); /* Grow on hover */
+  }
+
   .star.filled {
     color: #f4b400;
   }
@@ -234,6 +253,7 @@
     font-size: 1rem;
     color: #444;
     margin-left: 8px;
+    font-family: Arial, Helvetica, sans-serif;
   }
   
   /* Buttons */
@@ -271,5 +291,7 @@
   .cancel-btn:hover {
     background-color: #bbb;
   }
+
+
   </style>
   
