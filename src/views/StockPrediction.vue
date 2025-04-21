@@ -65,6 +65,7 @@
         <input
           type="text"
           id="stockIndex"
+          placeholder = "Select or type an index"
           v-model="stockIndex"
           @input="filterStockIndices"
           list="stockIndices"

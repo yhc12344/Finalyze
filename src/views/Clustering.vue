@@ -74,6 +74,7 @@
                     v-model="stockIndex"
                     v-on:input="filterStockIndices"
                     list="stockIndices"
+                    placeholder = "Select or type an index"
                     required
                 />
             </div>
