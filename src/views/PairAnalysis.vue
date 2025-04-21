@@ -603,6 +603,7 @@ import { errorMessages } from 'vue/compiler-sfc';
             this.errorMessage = "Please fill all required fields";
             return false;
           }
+          return true;
         },
 
         //fetch and generate three plots
