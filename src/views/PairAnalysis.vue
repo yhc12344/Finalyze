@@ -90,7 +90,8 @@
           id="stockA" 
           list="stockSymbols" 
           required 
-          placeholder="Select first stock" 
+          :placeholder="selectedIndex ? 'Select first stock' : 'Choose stock index first'"
+          :disabled="!selectedIndex"
           class="form-input"
         />
       </div>
@@ -103,7 +104,8 @@
           id="stockB" 
           list="stockSymbols" 
           required 
-          placeholder="Select second stock" 
+          :placeholder="selectedIndex ? 'Select second stock' : 'Choose stock index first'"
+          :disabled="!selectedIndex"
           class="form-input"
         />
       </div>
@@ -148,6 +150,7 @@
     </div>
 
     <button @click="fetchStockData" class="analyze-button">Analyze Pair</button>
+    <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
 
     <!-- Analysis outcome -->
     <div v-if="isSubmitted" class="visualization">
@@ -230,6 +233,7 @@
     import { saveAnalysis } from '@/firebase';
     import { getAuth } from 'firebase/auth';
     import { useNotification } from '@/composables/Notification';
+import { errorMessages } from 'vue/compiler-sfc';
 
     export default {
       data() {
@@ -500,6 +504,8 @@
             halfLife: 0
           },
 
+          errorMessage: "",
+
         };
       },
 
@@ -573,8 +579,8 @@
 
         //validate user input
         validateStockPair() {
-          if (stockA == stockB) {
-            alert("Invalid stock pair entry. Stock A and Stock B can't be the same");
+          if (this.stockA == this.stockB) {
+            this.errorMessage = "Invalid stock pair entry. Stock A and Stock B can't be the same";
             return false;
           }
           return true;
@@ -582,19 +588,26 @@
 
         validateDates() {
           if (this.endDate > this.yesterday) {
-            alert('Dates cannot be in the future.');
+            this.errorMessage = 'Dates cannot be in the future.';
             return false;
           }
           if (this.startDate > this.endDate) {
-            alert('Start date cannot be later than end date.');
+            this.errorMessage = 'Start date cannot be later than end date.';
             return false;
           }
           return true;
         },
 
+        validateEntry() {
+          if (this.endDate == "" || this.startDate == "" || this.stockA == "" || this.stockB == "" || this.selectedIndex == "") {
+            this.errorMessage = "Please fill all required fields";
+            return false;
+          }
+        },
+
         //fetch and generate three plots
         async fetchStockData() {
-          if (!this.validateStockPair() || !this.validateDates()) return;
+          if (!this.validateEntry() || !this.validateStockPair() || !this.validateDates()) return;
 
           this.isSubmitted = true;
 
@@ -1211,6 +1224,12 @@ h2 {
 
 .metrics-table tr:hover td {
   background-color: #f5f7fa;
+}
+
+.error-message {
+  color: #e74c3c;
+  border-radius: 4px;
+  margin: 1rem 0;
 }
 
 </style>

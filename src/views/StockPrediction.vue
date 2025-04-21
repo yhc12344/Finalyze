@@ -972,8 +972,6 @@ th {
 
 .error-message {
   color: #e74c3c;
-  background-color: #fdeded;
-  padding: 1rem;
   border-radius: 4px;
   margin: 1rem 0;
 }
