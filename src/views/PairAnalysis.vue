@@ -1011,6 +1011,7 @@ h1 {
   margin-bottom: 2.75rem;
   transition: all 0.3s ease;
   overflow: hidden;
+  color: #4a5568;
 }
 
 .plot-card, .metric {
