@@ -26,7 +26,7 @@
         <div class="review-card" v-for="review in reviews" :key="review.id">
           <h3 :class="{ 'user-review': review.id === currentUserId }">
             {{ review.username }}
-            <span v-if="review.id === currentUserId" class="your-review-label">(Your Review)</span>
+            <span v-if="review.id === currentUserId" class="your-review-label">Your Review</span>
           </h3>
   
           <div class="rating">
@@ -288,10 +288,13 @@
   .your-review-label {
     background-color: #1d9c91;
     color: white;
-    padding: 2px 8px;
+    padding: 4px 8px;
     font-size: 0.75rem;
     border-radius: 6px;
     font-weight: 500;
+    font-size: 11px;
+    text-align: center;
+    margin-left: 8px;
   }
   
   .rating {
