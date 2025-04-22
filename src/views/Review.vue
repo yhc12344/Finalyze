@@ -56,6 +56,7 @@
   import { getAuth } from 'firebase/auth'
   import { db } from '@/firebase'
   import { collection, getDocs, deleteDoc, doc, addDoc, serverTimestamp} from 'firebase/firestore'
+  import { useNotification } from '@/composables/Notification';
   
   export default {
     name: 'ReviewPage',
@@ -65,6 +66,7 @@
       const averageRating = ref(0)
       const reviewCount = ref(0)
       const router = useRouter()
+      const notification = useNotification();
   
       const fetchReviews = async () => {
         try {
@@ -101,8 +103,10 @@
           try {
             await deleteDoc(doc(db, "reviews", reviewId))
             await fetchReviews()
+            notification.info("Review deleted successfully.", "Deleted");
           } catch (error) {
             console.error("Error deleting review:", error)
+            notification.error("Failed to delete the review. Please try again.", "Error");
           }
         }
       }
@@ -132,7 +136,7 @@
         const user = auth.currentUser;
 
         if (!user) {
-          alert("Please log in to report a review.");
+          notification.warning("Please log in to report a review!", "Authentication Required");
           return;
         }
 
@@ -142,10 +146,10 @@
             reportedBy: user.uid,
             reportedAt: serverTimestamp()
           });
-          alert("Review reported. Thank you for your feedback!");
+          notification.info("Review reported. Thank you for your feedback!", "Reported");
         } catch (error) {
           console.error("Error reporting review:", error);
-          alert("An error occurred while reporting. Please try again.");
+          notification.error("An error occurred while reporting. Please try again.", "Error");
         }
       }
 
@@ -167,7 +171,8 @@
         editReview,
         averageRating,
         reviewCount,
-        reportReview
+        reportReview,
+        notification
       }
     }
   }

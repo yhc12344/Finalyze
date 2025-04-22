@@ -233,7 +233,7 @@
     import { saveAnalysis } from '@/firebase';
     import { getAuth } from 'firebase/auth';
     import { useNotification } from '@/composables/Notification';
-import { errorMessages } from 'vue/compiler-sfc';
+    import { errorMessages } from 'vue/compiler-sfc';
 
     export default {
       data() {

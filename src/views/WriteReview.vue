@@ -58,6 +58,7 @@
   import { getAuth } from "firebase/auth";
   import { db } from "@/firebase";
   import { doc, setDoc, getDoc } from "firebase/firestore";
+  import { useNotification } from '@/composables/Notification';
   
   export default {
     name: "WriteReview",
@@ -69,6 +70,7 @@
       const rating = ref(0);
       const hoverRating = ref(0);
       const reviewText = ref("");
+      const notification = useNotification();
   
       onMounted(async () => {
         const auth = getAuth();
@@ -111,7 +113,7 @@
         const user = auth.currentUser;
   
         if (!rating.value || !reviewText.value) {
-          alert("Please provide a rating and a review.");
+          notification.warning("Please provide a rating and a review.", "Incomplete Submission");
           return;
         }
   
@@ -126,11 +128,16 @@
         try {
           const docRef = doc(db, "reviews", user.uid);
           await setDoc(docRef, review, { merge: true });
-          alert(isEditing.value ? "Your review has been successfully updated. Thank you for keeping it current!" : "Review submitted! Your feedback helps shape our future features.");
+          notification.info(  
+          isEditing.value
+            ? "Your review has been successfully updated. Thank you for keeping it current!"
+            : "Review submitted! Your feedback helps shape our future features.",
+          isEditing.value ? "Review Updated" : "Review Submitted"
+          );
           router.push("/review");
         } catch (error) {
           console.error("Error submitting review:", error);
-          alert("Something went wrong while submitting. Please try again.");
+          notification.error("Something went wrong while submitting. Please try again.", "Submission Failed");
         }
       };
   
