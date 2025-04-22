@@ -708,7 +708,7 @@ export default {
         const filename = `${this.ticker}_predictions_${this.modelType}_${new Date().toISOString().split('T')[0]}.csv`;
         saveAs(blob, filename);
         
-        this.notification.info('CSV downloaded successfully!');
+        this.notification.info(`${filename}`,'CSV downloaded');
 
         setTimeout(() => {
           this.downloadStatus = null;
@@ -741,7 +741,7 @@ export default {
         const filename = `${this.ticker}_prediction_plot_${new Date().toISOString().split('T')[0]}.jpg`;
         saveAs(blob, filename);
         
-        this.notification.info('Plot image downloaded successfully!');
+        this.notification.info(`${filename}`,'Plot Image Downloaded');
         
         setTimeout(() => {
           this.downloadStatus = null;
@@ -791,7 +791,7 @@ export default {
 
         await saveAnalysis(user.uid, analysisData);
         this.errorMessage = ''; 
-        this.notification.info(`Analysis Saved Sucessfully`);
+        this.notification.info(`${analysisData.name} `,`Analysis Saved`);
       } catch (error) {
         console.error('Error saving analysis:', error);
         this.notification.error(`Failed to save analysis: ${error.message}`);

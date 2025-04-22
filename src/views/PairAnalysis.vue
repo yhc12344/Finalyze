@@ -912,7 +912,7 @@ import { errorMessages } from 'vue/compiler-sfc';
             };
 
             await saveAnalysis(user.uid, analysisData);
-            this.notification.info('Pair analysis saved successfully!');
+            this.notification.info(analysisData.name,`Pair analysis saved`);
           } catch (error) {
             console.error('Error saving analysis:', error);
             this.notification.error('Failed to save analysis. Please try again.');
@@ -950,9 +950,10 @@ import { errorMessages } from 'vue/compiler-sfc';
             this.downloadImage(spreadPlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_spread_plot.jpg`);
             this.downloadImage(zScorePlot, `${this.stockA.split(" - ")[0]}_${this.stockB.split(" - ")[0]}_zscore_plot.jpg`);
             
-            this.notification.info('All plots downloaded successfully.');
+
+            this.notification.info('All plots downloaded', 'Plot images downloaded');
           } catch (error) {
-            console.error('Error exporting plots:', error);
+            console.error(error,'Error exporting plots');
             this.notification.error('Failed to export plots.');
           }
         },

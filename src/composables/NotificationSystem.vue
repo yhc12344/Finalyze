@@ -86,6 +86,7 @@ registerNotificationSystem({
 }
 
 .notification-title {
+  max-width: 280px;
   font-weight: bold;
   margin-bottom: 5px;
 }

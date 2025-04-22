@@ -280,14 +280,14 @@ const fetchAnalyses = async () => {
 const handleDelete = async (id, name) => {
   if (!confirm('Are you sure you want to delete this analysis?')) return;
   await deleteAnalysis(user.value.uid, id);
-  notification.info(`"${name}" deleted`);
+  notification.info(`${name} deleted!`, 'Analysis Deleted');
   await fetchAnalyses();
 };
 
 const handleRename = async (id, newName) => {
   if (!newName.trim()) return;
   await renameAnalysis(user.value.uid, id, newName);
-  notification.info(`Renamed to "${newName}"`, 'Analysis Updated');
+  notification.info(`Renamed to ${newName}!`, 'Analysis Renamed');
   await fetchAnalyses();
 };
 
@@ -317,14 +317,14 @@ const downloadAnalysis = (analysis) => {
   if (analysis.csvData) {
     const csvBlob = new Blob([analysis.csvData], { type: 'text/csv' });
     saveAs(csvBlob, `${analysis.name}.csv`);
-    notification.info('CSV downloaded');
+    notification.info(`${analysis.name} downloaded!`, 'CSV Downloaded');
   }
   
   if (analysis.plotImage) {
     fetch(analysis.plotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}.jpg`));
-    notification.info('Image downloaded');
+    notification.info(`${analysis.name} downloaded!`,'Plot Image Downloaded');
   }
 };
 
@@ -333,21 +333,21 @@ const downloadPairAnalysis = (analysis) => {
     fetch(analysis.plotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_price_trend.jpg`));
-    notification.info('Plot image downloaded');
+    notification.info(`${analysis.name} downloaded!`,`Pair Analysis Downloaded`);
   }
   
   if (analysis.spreadPlotImage) {
     fetch(analysis.spreadPlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_spread.jpg`));
-    notification.info('Spread Plot downloaded');
+    notification.info(`${analysis.name} downloaded!`,'Spread Plot Downloaded');
   }
   
   if (analysis.zScorePlotImage) {
     fetch(analysis.zScorePlotImage)
       .then(res => res.blob())
       .then(blob => saveAs(blob, `${analysis.name}_zscore.jpg`));
-    notification.info('Z Score Plot downloaded');
+    notification.info(`${analysis.name} downloaded!`,'Z-Score Plot Downloaded');
   }
 };
 

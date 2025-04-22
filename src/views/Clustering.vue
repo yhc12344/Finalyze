@@ -750,7 +750,7 @@
                     };
 
                     await saveAnalysis(user.uid, analysisData);
-                    this.notification.info(`Analysis Saved Sucessfully`);
+                    this.notification.info(analysisName,`Analysis saved`);
                     
                 } catch (error) {
                     console.error('Error saving analysis:', error);
@@ -795,8 +795,7 @@
                     const filename = `${this.stockIndex}_${this.clusteringPlot}_Clustering_${new Date().toISOString().slice(0,10)}.png`;
                     saveAs(blob, filename);
                     
-                    this.notification.info('Plot downloaded successfully!');
-                    
+                    this.notification.info(filename, `Clustering Plot downloaded` );                    
                 } catch (error) {
                     console.error("Export failed:", error);
                     this.notification.error(`Failed to export plot: ${error.message}`);
