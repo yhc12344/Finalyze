@@ -33,7 +33,11 @@ SCRUM Excel: https://docs.google.com/spreadsheets/d/1s3Ia2ynEU_mYAhDfzcPysCYJg5e
 
 Video: https://drive.google.com/drive/folders/1nF8uAt9bs5ylJuCikKJ5dr6PZfOOWK-p?usp=sharing 
 
+
+## Test User Credentials
+
 Test user email: boonzyyy00@gmail.com
+
 Test user password: Bt3013_2025!!!G26
 
 
