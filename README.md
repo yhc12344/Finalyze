@@ -44,9 +44,8 @@ To test the app’s analysis functionalities, please follow these steps:
 node firebase.mjs
 ```
 
-## For Developers
 
-### Frontend
+## For Developers
 
 ## File Saver
 
