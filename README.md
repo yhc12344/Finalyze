@@ -33,8 +33,18 @@ SCRUM Excel: https://docs.google.com/spreadsheets/d/1s3Ia2ynEU_mYAhDfzcPysCYJg5e
 
 Video: https://drive.google.com/drive/folders/1nF8uAt9bs5ylJuCikKJ5dr6PZfOOWK-p?usp=sharing 
 
-## How to Use Locally
+## User Guide
 
+To test the app’s analysis functionalities, please follow these steps:
+
+1. Download the two files from: https://drive.google.com/drive/folders/1aMAqiTajYP5SOBuwia5lujIsfTdmAc1N?usp=sharing
+2. Open your terminal and set the directory to where the files were downloaded.
+3. Run the following command:
+```sh
+node firebase.mjs
+```
+
+## For Developers
 
 ### Frontend
 
@@ -59,13 +69,6 @@ npm install
 # Run the development server
 npm run dev
 ```
-### Backend 
-
-# Install backend dependencies
-[change]
-
-# Run the backend locally
-[change]
 
 ## Fetch Data Script
 
