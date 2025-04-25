@@ -47,7 +47,7 @@ node firebase.mjs
 
 ## For Developers
 
-## File Saver
+### File Saver
 
 Used to save CSV files
 
@@ -69,7 +69,7 @@ npm install
 npm run dev
 ```
 
-## Fetch Data Script
+### Fetch Data Script
 
 To run the `fetch_data.js` script, use the following command in your terminal:
 
