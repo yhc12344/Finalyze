@@ -47,14 +47,7 @@ node firebase.mjs
 
 ## For Developers
 
-### File Saver
-
-Used to save CSV files
-
-```sh
-npm install file-saver @types/file-saver --save
-```
-
+### To clone the repository to local computer
 ```bash
 # Clone this repository
 git clone https://github.com/BT3103AppDev1/l2-finaltermproject-group_26.git
@@ -67,6 +60,13 @@ npm install
 
 # Run the development server
 npm run dev
+```
+### File Saver
+
+Used to save CSV files
+
+```sh
+npm install file-saver @types/file-saver --save
 ```
 
 ### Fetch Data Script
