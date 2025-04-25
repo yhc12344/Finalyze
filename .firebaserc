@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "loginsignup-445c2"
-  }
+    "default": "finalyze-g26",
+    "finalzye-g26": "finalyze-g26"
+  },
+  "targets": {},
+  "etags": {}
 }
