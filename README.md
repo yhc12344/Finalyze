@@ -23,7 +23,7 @@ Built for retail investors, financial analysts, and quantitative traders, Finaly
 - **Backend:** Node.js, Firebase Functions
 - **APIs:** Yahoo Finance
 
-## Link
+## Relavant Links
 
 Website address: https://loginsignup-445c2.web.app
 
@@ -32,6 +32,10 @@ Github Address: https://github.com/BT3103AppDev1/l2-finaltermproject-group_26
 SCRUM Excel: https://docs.google.com/spreadsheets/d/1s3Ia2ynEU_mYAhDfzcPysCYJg5e6PkcqBfTXNeLH16U/edit?gid=0#gid=0 
 
 Video: https://drive.google.com/drive/folders/1nF8uAt9bs5ylJuCikKJ5dr6PZfOOWK-p?usp=sharing 
+
+Test user email: boonzyyy00@gmail.com
+Test user password: Bt3013_2025!!!G26
+
 
 ## User Guide
 
