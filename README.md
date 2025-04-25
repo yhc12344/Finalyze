@@ -1,31 +1,39 @@
+# Finalyze
 
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/BMrh2GPn)
-=======
-# BT3103 Project
+## About
 
-This template should help get you started developing with Vue 3 in Vite.
+Finalyze is an intelligent stock analysis platform designed to simplify complex financial decisions through data-driven insights and machine learning. With traditional stock analysis methods being time-consuming, technical, and often costly, Finalyze bridges the gap for both novice and experienced investors by providing accessible, automated tools for stock price prediction, clustering, and stock pair analysis.
 
-## Recommended IDE Setup
+Built for retail investors, financial analysts, and quantitative traders, Finalyze enables users to explore historical stock data, generate forecasts using multiple machine learning models (XGBoost, Random Forest, Linear Regression), and visualize relationships between stocks with intuitive charts. Users can save, manage, and review their analyses, while engaging in a collaborative environment through a review and feedback system.
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
 
-## Customize configuration
+## Key Features
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+- 📈 **Stock Price Prediction** with ML models (XGBoost, Random Forest, Linear Regression)
+- 🔗 **Stock Clustering** by Seasonal Trends, Returns & Volatility
+- 🔍 **Association Pairing** for detailed stock relationship analysis
+- 💾 **Save Analyses** to view, download, and manage results
+- 📝 **User Reviews** with edit, delete, and report functionality
+- 🔔 **Real-Time Notifications** for system feedback
+- 🔒 Secure authentication and data protection
 
-## Project Setup
+## Tech Stack
 
-```sh
-npm install - To redownload the node_modules
-```
+- **Frontend:** Vue.js, HTML, CSS
+- **Backend:** Node.js, Firebase Functions
+- **APIs:** Yahoo Finance
 
-## Fetch Data Script
+## Link
 
-To run the `fetch_data.js` script, use the following command in your terminal:
+Website address: https://loginsignup-445c2.web.app
+Github Address: https://github.com/BT3103AppDev1/l2-finaltermproject-group_26
+SCRUM Excel: https://docs.google.com/spreadsheets/d/1s3Ia2ynEU_mYAhDfzcPysCYJg5e6PkcqBfTXNeLH16U/edit?gid=0#gid=0 
+Video: https://drive.google.com/drive/folders/1nF8uAt9bs5ylJuCikKJ5dr6PZfOOWK-p?usp=sharing 
 
-```sh
-node src/fetch_data.js
-```
+## How to Use Locally
+
+
+### Frontend
 
 ## File Saver
 
@@ -35,15 +43,31 @@ Used to save CSV files
 npm install file-saver @types/file-saver --save
 ```
 
-### Compile and Hot-Reload for Development
+```bash
+# Clone this repository
+git clone https://github.com/BT3103AppDev1/l2-finaltermproject-group_26.git
 
-```sh
+# Navigate to the project directory
+cd l2-finaltermproject-group_26
+
+# Install dependencies
+npm install
+
+# Run the development server
 npm run dev
 ```
+### Backend 
 
-### Compile and Minify for Production
+# Install backend dependencies
+[change]
+
+# Run the backend locally
+[change]
+
+## Fetch Data Script
+
+To run the `fetch_data.js` script, use the following command in your terminal:
 
 ```sh
-npm run build
+node src/fetch_data.js
 ```
-
