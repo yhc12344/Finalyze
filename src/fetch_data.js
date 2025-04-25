@@ -277,3 +277,15 @@ app.post('/api/predict', async (req, res) => {
     
     return 1 - (ssResidual / ssTotal);
   }
+
+function startServer() {
+  return app.listen(port, () => {
+    console.log(`Server running at http://localhost:${port}`);
+  });
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { startServer };
