@@ -2,24 +2,14 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore, collection, getDocs, deleteDoc, addDoc, doc, updateDoc } from "firebase/firestore";
 
-/* const firebaseConfig = {
+const firebaseConfig = {
     apiKey: "AIzaSyCpWk2x7f9c3o-Rcrv5l4GJuJCC1z15WIc",
     authDomain: "loginsignup-445c2.firebaseapp.com",
     projectId: "loginsignup-445c2",
     storageBucket: "loginsignup-445c2.firebasestorage.app",
     messagingSenderId: "971969041297",
     appId: "1:971969041297:web:6d77ad2fb775dc8efc8030"
-  }; */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC6gMJBAwMvoPlDvSGHod0hWKrnh8FiJd4",
-  authDomain: "finalyze-g26.firebaseapp.com",
-  projectId: "finalyze-g26",
-  storageBucket: "finalyze-g26.firebasestorage.app",
-  messagingSenderId: "24479503023",
-  appId: "1:24479503023:web:cdf74a4028d11fb2b3fa5a",
-  measurementId: "G-JKQMWTD6DE"
-};
+  };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
